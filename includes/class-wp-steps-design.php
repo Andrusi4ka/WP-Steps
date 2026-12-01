@@ -3,7 +3,7 @@
  * A design: how the steps are drawn. Each one is a class of its own (includes/designs/) with
  * a stylesheet of its own (assets/css/designs/{id}.css, loaded only where it is used). The
  * steps' data and the common settings (colors, sizes, numbering) are the same for all of
- * them; what a design does not use is greyed in the editor (supports()).
+ * them; what a design does not use is hidden in the editor (supports()).
  *
  * A new design: a subclass here, its CSS, its entry in WP_Steps_Designs::all() (or the
  * wp_steps_designs filter) and its tests.
@@ -22,13 +22,13 @@ abstract class WP_Steps_Design {
      * One step's markup inside its <li>.
      *
      * @param array $p The step's parts (WP_Steps_Render::parts()): index, last, number, word,
-     *                 label, icon, title, text, aside, marker, empty_aside.
+     *                 label, icon, title, text, aside, marker.
      * @param array $s The settings.
      */
     abstract public function step($p, $s);
 
     /**
-     * The settings of WP_Steps_Settings::OPTIONAL it uses. The others are greyed in the editor
+     * The settings of WP_Steps_Settings::OPTIONAL it uses. The others are hidden in the editor
      * while it is chosen (their values kept).
      */
     public function supports() { return array(); }

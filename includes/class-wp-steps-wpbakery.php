@@ -52,7 +52,7 @@ class WP_Steps_WPBakery {
                     'description' => sprintf(
                         /* translators: %s: link to the list of step sets */
                         __('Create and edit them under %s.', 'wp-steps'),
-                        '<a href="' . esc_url(admin_url('edit.php?post_type=' . WP_Steps_Settings::POST_TYPE)) . '" target="_blank">WP Steps</a>'
+                        '<a href="' . esc_url(admin_url('edit.php?post_type=' . WP_Steps_Settings::POST_TYPE)) . '" target="_blank" rel="noopener">WP Steps</a>'
                     ),
                 ),
                 array('type' => self::EDIT_PARAM, 'heading' => '', 'param_name' => self::EDIT_PARAM),

@@ -2,8 +2,8 @@
 /**
  * The editor (a meta box on the wp_steps edit screen, drawn by assets/js/admin.js), saving, the
  * preview (admin-ajax wp_steps_preview: a page with just the steps) and the Shortcode box.
- * The look follows WP Swiper and WP Banner: tiles across the top (Settings, the steps, Add step),
- * under them the menu of blocks, the chosen block and the preview.
+ * The look follows WP Swiper and WP Banner: the steps' tiles across the top (each opens its window), under them
+ * the design select, the menu of the Settings' blocks, the chosen block and the preview.
  */
 defined('ABSPATH') || exit;
 
@@ -107,7 +107,7 @@ class WP_Steps_Admin {
         $boot = self::boot($post);
         echo '<div id="wpst-app"><script type="application/json" id="wpst-boot">' . wp_json_encode($boot, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>';
         echo '<input type="hidden" name="wpst_data" id="wpst-data" value="' . esc_attr(wp_json_encode($boot['settings'])) . '">';
-        // The tiles: Settings, then the steps in their order (drag to reorder), then Add step.
+        // The tiles: the steps in their order (drag to reorder), then Add step.
         echo '<fieldset class="wpst-section"><legend>' . esc_html__('Steps', 'wp-steps') . '</legend>';
         echo '<p class="description">' . esc_html__('Click a step to edit it in its window, drag it to change the order. Under them: the settings of all steps.', 'wp-steps') . '</p>';
         echo '<div class="wpst-strip" id="wpst-tiles"></div></fieldset>';

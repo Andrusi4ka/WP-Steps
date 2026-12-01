@@ -23,7 +23,7 @@ class WP_Steps_Settings {
     const MAX_STEPS = 30;
 
     // Settings only some designs use (WP_Steps_Design::supports()); the rest apply to all.
-    const OPTIONAL = array('icon_position', 'card_style', 'card_radius', 'card_border', 'shadow', 'icon_style', 'marker', 'arrow', 'alternate', 'aside', 'arc', 'line_radius', 'label_align', 'image_size', 'progress_align', 'show_icons',
+    const OPTIONAL = array('icon_position', 'card_style', 'card_radius', 'card_border', 'shadow', 'marker', 'arrow', 'alternate', 'aside', 'arc', 'line_radius', 'label_align', 'image_size', 'progress_align', 'show_icons',
         // Meander (2026-12-01): its photos' size, the line's bend, the side of the first photo; round_icons: a step's circle round by default (Wave too).
         'photo', 'line_bend', 'photo_side', 'round_icons',
         // Meander (2026-12-01, user's request): the photo centred in its half or at the line, and the gap from the line to the photo and texts.

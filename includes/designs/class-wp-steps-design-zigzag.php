@@ -9,7 +9,7 @@ class WP_Steps_Design_Zigzag extends WP_Steps_Design {
     public function id() { return 'zigzag'; }
     public function name() { return __('Zigzag', 'wp-steps'); }
     public function about() { return __('Cards from side to side with a large number and a curved line between the markers.', 'wp-steps'); }
-    public function supports() { return array('icon_position', 'card_style', 'card_radius', 'card_border', 'shadow', 'icon_style', 'marker', 'line_radius', 'image_size'); }
+    public function supports() { return array('icon_position', 'card_style', 'card_radius', 'card_border', 'shadow', 'marker', 'line_radius', 'image_size'); }
     public function stack_below() { return 640; }
 
     public function step($p, $s) {

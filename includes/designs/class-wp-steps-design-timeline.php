@@ -9,7 +9,7 @@ class WP_Steps_Design_Timeline extends WP_Steps_Design {
     public function id() { return 'timeline'; }
     public function name() { return __('Timeline', 'wp-steps'); }
     public function about() { return __('A line with a marker for each step: a side text on one side, the card on the other.', 'wp-steps'); }
-    public function supports() { return array('icon_position', 'card_style', 'card_radius', 'card_border', 'shadow', 'icon_style', 'marker', 'alternate', 'aside', 'label_align', 'image_size'); }
+    public function supports() { return array('icon_position', 'card_style', 'card_radius', 'card_border', 'shadow', 'marker', 'alternate', 'aside', 'label_align', 'image_size'); }
     public function stack_below() { return 600; }
 
     public function step($p, $s) {

@@ -15,7 +15,7 @@ trait WP_Steps_Settings_Icon {
     }
 
     // A step's circle corners per device as CSS border-radius ('' where the step has none of its own anywhere: a circle).
-    // $round: a corner none set (2026-11-25: '0' outside Wave, where icons are square by default; '50%' in Wave).
+    // $round: a corner none set ('0' where icons are square by default; '50%' in the designs with round_icons: Wave, Meander).
     public static function icon_radii($step, $round = '50%') {
         // Off: square corners on every screen.
         if (isset($step['icon_use_radius']) && !$step['icon_use_radius']) { return array('desktop' => '0', 'tablet' => '0', 'mobile' => '0'); }
@@ -65,11 +65,12 @@ trait WP_Steps_Settings_Icon {
 
     /*
      * A step's circle as drawn: [shape, class for the old styles' CSS (white / color / plain / outline), its fill or ring color
-     * ('' = the class's own: white, the step's color), the icon's color ('' = the class's own)]. Not chosen, they come from the old
-     * style (the step's, else the set's): White circle = filled white, Color circle = filled in the step's color, Icon only = none.
+     * ('' = the class's own: white, the step's color), the icon's color ('' = the class's own)]. Not chosen, they come from the step's
+     * old style (the set's was dropped 2026-11-25): White circle = filled white, Color circle = filled in the step's color, Icon only =
+     * none; without one, a filled white circle.
      */
-    public static function icon_circle($s, $step) {
-        $style = !empty($step['icon_style']) ? $step['icon_style'] : ($s['icon_style'] ?? 'white');
+    public static function icon_circle($step) {
+        $style = !empty($step['icon_style']) ? $step['icon_style'] : 'white';
         $shape = !empty($step['icon_shape']) ? $step['icon_shape'] : ($style === 'plain' ? 'none' : 'filled');
         $class = $shape === 'none' ? 'plain' : ($shape === 'outline' ? 'outline' : ($style === 'color' && empty($step['icon_bg']) ? 'color' : 'white'));
         return array($shape, $class, $shape === 'none' ? '' : ($step['icon_bg'] ?? ''), $step['icon_color'] ?? '');

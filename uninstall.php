@@ -5,7 +5,9 @@
  */
 defined('WP_UNINSTALL_PLUGIN') || exit;
 
-$wp_steps_ids = get_posts(array('post_type' => 'wp_steps', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids'));
+// Every status, the Trash and drafts too ('any' leaves out those excluded from search: trash, auto-draft).
+
+$wp_steps_ids = get_posts(array('post_type' => 'wp_steps', 'post_status' => array_keys(get_post_stati()), 'posts_per_page' => -1, 'fields' => 'ids'));
 foreach ($wp_steps_ids as $wp_steps_id) {
     wp_delete_post($wp_steps_id, true);
 }

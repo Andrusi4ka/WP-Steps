@@ -16,7 +16,7 @@ class WP_Steps_Design_Meander extends WP_Steps_Design {
     public function id() { return 'meander'; }
     public function name() { return __('Meander', 'wp-steps'); }
     public function about() { return __('A winding line down the middle; a round photo on one side of each step, its texts on the other, in turn.', 'wp-steps'); }
-    public function supports() { return array('marker', 'icon_style', 'label_align', 'photo', 'line_bend', 'photo_side', 'round_icons', 'photo_align', 'photo_gap'); }
+    public function supports() { return array('marker', 'label_align', 'photo', 'line_bend', 'photo_side', 'round_icons', 'photo_align', 'photo_gap'); }
     public function stack_below() { return 640; }
 
     public function step($p, $s) {

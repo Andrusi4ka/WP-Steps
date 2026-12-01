@@ -11,7 +11,7 @@ class WP_Steps_Design_Progress extends WP_Steps_Design {
     public function id() { return 'progress'; }
     public function name() { return __('Progress', 'wp-steps'); }
     public function about() { return __('Steps in a row: a marker for each on one line, the icon above it, the texts under it.', 'wp-steps'); }
-    public function supports() { return array('marker', 'icon_style', 'image_size', 'progress_align', 'show_icons'); }
+    public function supports() { return array('marker', 'image_size', 'progress_align', 'show_icons'); }
     public function stack_below() { return 640; }
 
     public function step($p, $s) {

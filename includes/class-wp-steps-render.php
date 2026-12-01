@@ -159,9 +159,9 @@ class WP_Steps_Render {
         foreach ($s['steps'] as $i => $step) {
             $p = self::parts($s, $i, $step, $i === $last);
             // Its icon (2026-11-23): its own style (else the set's) as wpst-step--icon-*, its circle size per device and its color.
-            list(, $istyle, $ibg) = WP_Steps_Settings::icon_circle($s, $step);
+            list(, $istyle, $ibg) = WP_Steps_Settings::icon_circle($step);
             $ivars = '';
-            foreach (array('' => 'icon_size', '-t' => 'icon_size_tablet', '-m' => 'icon_size_mobile') as $sfx => $key) { if (isset($step[$key]) && $step[$key] !== null) { $ivars .= ';--wpst-si' . $sfx . ':' . (int) $step[$key] . 'px'; } }
+            $ivars .= self::own_vars($step, 'icon_size', 'si', array(__CLASS__, 'px'));
             if (!empty($step['icon_color'])) { $ivars .= ';--wpst-ic:' . $step['icon_color']; }
             if ($ibg !== '') { $ivars .= ';--wpst-ibg:' . $ibg; }
             // Its circle's corners per device (2026-11-23).
@@ -200,19 +200,14 @@ class WP_Steps_Render {
             // Its image's box (2026-11-25): Aspect ratio / Custom height, the image filling it (fit, position); where the design has cards.
             if (in_array('image_size', $supports, true) && !empty($step['image_size']) && WP_Steps_Settings::shows_image($step)) {
                 $sclasses .= ' wpst-step--img-box wpst-step--img-' . $step['image_size'];
-                foreach (array('' => '', '_tablet' => '-t', '_mobile' => '-m') as $sfx => $v) {
-                    if ($step['image_size'] === 'ratio' && !empty($step['image_ratio' . $sfx])) { $ivars .= ';--wpst-iar' . $v . ':' . $step['image_ratio' . $sfx]; }
-                    if ($step['image_size'] === 'custom' && isset($step['image_height' . $sfx]) && $step['image_height' . $sfx] !== null) { $ivars .= ';--wpst-ih' . $v . ':' . (int) $step['image_height' . $sfx] . 'px'; }
-                }
+                $ivars .= $step['image_size'] === 'ratio' ? self::own_vars($step, 'image_ratio', 'iar', 'strval') : self::own_vars($step, 'image_height', 'ih', array(__CLASS__, 'px'));
                 if (!empty($step['image_fit'])) { $ivars .= ';--wpst-ifit:' . $step['image_fit']; }
                 if (!empty($step['image_position'])) { $ivars .= ';--wpst-ipos:' . $step['image_position']; }
             }
             $br = WP_Steps_Settings::step_box($s, $step, 'radius');
             if ($br) { $sclasses .= ' wpst-step--br'; $ivars .= ';--wpst-sbr:' . $br['desktop'] . ';--wpst-sbr-t:' . $br['tablet'] . ';--wpst-sbr-m:' . $br['mobile']; }
             // Icon size % per device (2026-11-23): -t / -m only where the step has one.
-            foreach (array('' => '', '-t' => '_tablet', '-m' => '_mobile') as $sfx => $dev) {
-                if (isset($step['icon_scale' . $dev]) && $step['icon_scale' . $dev] !== null) { $ivars .= ';--wpst-isc' . $sfx . ':' . ((int) $step['icon_scale' . $dev] / 100); }
-            }
+            $ivars .= self::own_vars($step, 'icon_scale', 'isc', function ($v) { return (int) $v / 100; });
             $items .= '<li class="wpst-step wpst-step--icon-' . esc_attr($istyle) . (!empty($step['icon_color']) ? ' wpst-step--icon-tint' : '') . ($ibg !== '' ? ' wpst-step--icon-bg' : '')
                 // Its circle's shadow (2026-11-23): the step's, else the cards' Shadow; only a filled circle casts one.
                 . (self::icon_shadow_on($s, $step, $supports) ? ' wpst-step--icon-shadow' : '') . ($p['aside'] === '' ? ' wpst-step--no-aside' : '') . $sclasses . '" style="' . esc_attr('--wpst-c:' . $colors[$i] . $ivars) . '">' . self::with_cover($design->step($p, $s), self::cover($step, $i)) . '</li>';
@@ -220,6 +215,20 @@ class WP_Steps_Render {
         return '<div' . (!empty($s['css_id']) ? ' id="' . esc_attr($s['css_id']) . '"' : '') . ' class="' . esc_attr(implode(' ', $classes)) . '" style="' . esc_attr($style) . '"><ol class="wpst__steps">' . $items . '</ol></div>';
     }
 
+    // A step's own value on each screen as CSS variables --wpst-<name>, -t, -m, only where it has one (key, key_tablet, key_mobile),
+    // each as $format gives it: ';--wpst-si:70px;--wpst-si-m:24px' (to add to a style), or with $trailing '--wpst-tts:30px;' (to start one).
+    private static function own_vars($step, $key, $name, $format, $trailing = false) {
+        $css = '';
+        foreach (array('' => '', '_tablet' => '-t', '_mobile' => '-m') as $sfx => $v) {
+            $value = $step[$key . $sfx] ?? null;
+            if ($value === null || $value === '') { continue; }
+            $part = '--wpst-' . $name . $v . ':' . call_user_func($format, $value);
+            $css .= $trailing ? $part . ';' : ';' . $part;
+        }
+        return $css;
+    }
+    // A size in px.
+    private static function px($value) { return (int) $value . 'px'; }
     // A value on each screen as CSS variables: --wpst-<name>, -t, -m ($values: [desktop, tablet, phone] or keyed by device).
     private static function device_vars(&$vars, $name, $values, $unit = '') {
         $values = array_values($values);
@@ -249,7 +258,8 @@ class WP_Steps_Render {
         if (empty($step['link'])) { return ''; }
         $name = trim(wp_strip_all_tags((string) $step['title']));
         return '<a class="wpst-step__cover" href="' . esc_url($step['link']) . '"' . (!empty($step['link_new_tab']) ? ' target="_blank" rel="noopener noreferrer"' : '')
-            . ' aria-label="' . esc_attr($name !== '' ? html_entity_decode($name, ENT_QUOTES, 'UTF-8') : 'Step ' . ($i + 1)) . '"></a>';
+            /* translators: %d: the step's number. */
+            . ' aria-label="' . esc_attr($name !== '' ? html_entity_decode($name, ENT_QUOTES, 'UTF-8') : sprintf(__('Step %d', 'wp-steps'), $i + 1)) . '"></a>';
     }
     // The cover goes inside the step's card where it has one (the card is a layer of its own: a link in its text could not rise
     // over a cover outside it); without a card (Wave) over the whole step.
@@ -268,15 +278,13 @@ class WP_Steps_Render {
         $label = $s['show_label'] ? '<span class="wpst-step__label">' . $word . ($word !== '' ? ' ' : '') . '<span class="wpst-step__num">' . esc_html($number) . '</span></span>' : '';
         // Its Title (2026-11-23: from the editor, inline): its own tag (else the set's), size per device, weight, color, alignment.
         $tag = !empty($step['title_tag']) ? $step['title_tag'] : WP_Steps_Settings::TITLE_TAG;
-        $own = '';
-        foreach (array('' => 'title_size', '-t' => 'title_size_tablet', '-m' => 'title_size_mobile') as $sfx => $key) { if (isset($step[$key]) && $step[$key] !== null) { $own .= '--wpst-tts' . $sfx . ':' . (int) $step[$key] . 'px;'; } }
+        $own = self::own_vars($step, 'title_size', 'tts', array(__CLASS__, 'px'), true);
         if (!empty($step['title_weight'])) { $own .= 'font-weight:' . (int) $step['title_weight'] . ';'; }
         if (!empty($step['title_color'])) { $own .= '--title-c:' . $step['title_color'] . ';'; }
         if (!empty($step['title_align'])) { $own .= 'text-align:' . $step['title_align'] . ';'; }
         $title = $step['title'] !== '' ? '<' . $tag . ' class="wpst-step__title"' . ($own !== '' ? ' style="' . esc_attr($own) . '"' : '') . '>' . $step['title'] . '</' . $tag . '>' : '';
         // Its Text: from the editor as it is; written before it, its lines kept. Its own size (per device), weight and color.
-        $own = '';
-        foreach (array('' => 'text_size', '-t' => 'text_size_tablet', '-m' => 'text_size_mobile') as $sfx => $key) { if (isset($step[$key]) && $step[$key] !== null) { $own .= '--wpst-ts' . $sfx . ':' . (int) $step[$key] . 'px;'; } }
+        $own = self::own_vars($step, 'text_size', 'ts', array(__CLASS__, 'px'), true);
         if (!empty($step['text_weight'])) { $own .= 'font-weight:' . (int) $step['text_weight'] . ';'; }
         if (!empty($step['text_color'])) { $own .= '--text-c:' . $step['text_color'] . ';'; }
         $text = $step['text'] !== '' ? '<div class="wpst-step__text"' . ($own !== '' ? ' style="' . esc_attr($own) . '"' : '') . '>'

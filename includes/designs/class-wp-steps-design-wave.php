@@ -10,7 +10,7 @@ class WP_Steps_Design_Wave extends WP_Steps_Design {
     public function id() { return 'wave'; }
     public function name() { return __('Wave', 'wp-steps'); }
     public function about() { return __('Circles side by side with half rings that make a wave; texts below and above in turn.', 'wp-steps'); }
-    public function supports() { return array('icon_style', 'arc', 'label_align', 'round_icons'); }
+    public function supports() { return array('arc', 'label_align', 'round_icons'); }
     public function stack_below() { return 720; }
 
     public function step($p, $s) {

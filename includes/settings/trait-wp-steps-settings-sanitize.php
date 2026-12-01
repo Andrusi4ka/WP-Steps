@@ -49,7 +49,7 @@ trait WP_Steps_Settings_Sanitize {
             $s[$kind . '_linked'] = WP_Steps_Settings::flag($data, $kind . '_linked');
             foreach (WP_Steps_Settings::SIDES as $side) {
                 $key = $kind . '_' . $side;
-                $unit = isset($data[$key . '_unit']) && isset(WP_Steps_Settings::SPACE_MAX[(string) $data[$key . '_unit']]) ? (string) $data[$key . '_unit'] : 'px';
+                $unit = WP_Steps_Settings::unit_of($data, $key . '_unit', WP_Steps_Settings::SPACE_MAX);
                 $s[$key] = WP_Steps_Settings::own_number($data[$key] ?? null, 0, WP_Steps_Settings::SPACE_MAX[$unit]) ?? 0;
                 $s[$key . '_unit'] = $unit;
                 $s[$key . '_tablet'] = WP_Steps_Settings::own_number($data[$key . '_tablet'] ?? null, 0, WP_Steps_Settings::SPACE_MAX[$unit]);
@@ -66,7 +66,7 @@ trait WP_Steps_Settings_Sanitize {
         // The cards' corners: each in its unit, within its largest; Desktop always a value (emptied 0), tablet / phone null = the larger screen's.
         foreach (WP_Steps_Settings::CORNERS as $c) {
             $key = 'card_radius_' . $c;
-            $unit = isset($data[$key . '_unit']) && isset(WP_Steps_Settings::RADIUS_MAX[(string) $data[$key . '_unit']]) ? (string) $data[$key . '_unit'] : 'px';
+            $unit = WP_Steps_Settings::unit_of($data, $key . '_unit', WP_Steps_Settings::RADIUS_MAX);
             $s[$key . '_unit'] = $unit;
             $s[$key] = array_key_exists($key, $data) ? (WP_Steps_Settings::own_number($data[$key], 0, WP_Steps_Settings::RADIUS_MAX[$unit]) ?? 0) : $d[$key];
             $s[$key . '_tablet'] = WP_Steps_Settings::own_number($data[$key . '_tablet'] ?? null, 0, WP_Steps_Settings::RADIUS_MAX[$unit]);
@@ -86,7 +86,7 @@ trait WP_Steps_Settings_Sanitize {
         foreach (array('padding', 'margin') as $kind) {
             foreach (WP_Steps_Settings::SIDES as $side) {
                 $key = 'card_' . $kind . '_' . $side;
-                $unit = isset($data[$key . '_unit']) && isset(WP_Steps_Settings::SPACE_MAX[(string) $data[$key . '_unit']]) ? (string) $data[$key . '_unit'] : 'px';
+                $unit = WP_Steps_Settings::unit_of($data, $key . '_unit', WP_Steps_Settings::SPACE_MAX);
                 $s[$key . '_unit'] = $unit;
                 foreach (array('', '_tablet', '_mobile') as $sfx) { $s[$key . $sfx] = WP_Steps_Settings::own_number($data[$key . $sfx] ?? null, 0, WP_Steps_Settings::SPACE_MAX[$unit]); }
             }
@@ -167,7 +167,7 @@ trait WP_Steps_Settings_Sanitize {
         // The circle's corners: each in its unit (% by default), within its largest; empty: none.
         foreach (WP_Steps_Settings::CORNERS as $c) {
             $key = 'icon_radius_' . $c;
-            $unit = in_array($text($key . '_unit'), array('px', '%'), true) ? $text($key . '_unit') : '%';
+            $unit = WP_Steps_Settings::unit_of($data, $key . '_unit', WP_Steps_Settings::RADIUS_MAX, '%');
             $out[$key . '_unit'] = $unit;
             foreach (array('', '_tablet', '_mobile') as $sfx) { $out[$key . $sfx] = WP_Steps_Settings::own_number($data[$key . $sfx] ?? null, 0, WP_Steps_Settings::RADIUS_MAX[$unit]); }
         }
@@ -175,7 +175,7 @@ trait WP_Steps_Settings_Sanitize {
         foreach (array('padding', 'margin') as $kind) {
             foreach (WP_Steps_Settings::SIDES as $side) {
                 $key = $kind . '_' . $side;
-                $unit = isset($data[$key . '_unit']) && isset(WP_Steps_Settings::SPACE_MAX[(string) $data[$key . '_unit']]) ? (string) $data[$key . '_unit'] : 'px';
+                $unit = WP_Steps_Settings::unit_of($data, $key . '_unit', WP_Steps_Settings::SPACE_MAX);
                 $out[$key . '_unit'] = $unit;
                 foreach (array('', '_tablet', '_mobile') as $suffix) { $out[$key . $suffix] = WP_Steps_Settings::own_number($data[$key . $suffix] ?? null, 0, WP_Steps_Settings::SPACE_MAX[$unit]); }
             }
@@ -187,7 +187,7 @@ trait WP_Steps_Settings_Sanitize {
         $out['border_style'] = in_array($text('border_style'), WP_Steps_Settings::CHOICES['card_border_style'], true) ? $text('border_style') : '';
         $out['border_color'] = WP_Steps_Settings::color($text('border_color'));
         foreach (WP_Steps_Settings::CORNERS as $c) {
-            $unit = isset($data['radius_' . $c . '_unit']) && isset(WP_Steps_Settings::RADIUS_MAX[(string) $data['radius_' . $c . '_unit']]) ? (string) $data['radius_' . $c . '_unit'] : 'px';
+            $unit = WP_Steps_Settings::unit_of($data, 'radius_' . $c . '_unit', WP_Steps_Settings::RADIUS_MAX);
             $out['radius_' . $c . '_unit'] = $unit;
             foreach (array('', '_tablet', '_mobile') as $sfx) { $out['radius_' . $c . $sfx] = WP_Steps_Settings::own_number($data['radius_' . $c . $sfx] ?? null, 0, WP_Steps_Settings::RADIUS_MAX[$unit]); }
         }
@@ -205,6 +205,11 @@ trait WP_Steps_Settings_Sanitize {
         return array_replace(WP_Steps_Settings::step_defaults(), $out);
     }
 
+    // A unit as sent where $units (SPACE_MAX, RADIUS_MAX) knows it, else $default.
+    private static function unit_of($data, $key, $units, $default = 'px') {
+        $unit = isset($data[$key]) && is_scalar($data[$key]) ? (string) $data[$key] : '';
+        return isset($units[$unit]) ? $unit : $default;
+    }
     // A step's own size in px within LIMITS[$key] (the Text size's by default), null without one.
     public static function own_size($value, $key = 'text_size') {
         return WP_Steps_Settings::own_number($value, WP_Steps_Settings::LIMITS[$key][0], WP_Steps_Settings::LIMITS[$key][1]);

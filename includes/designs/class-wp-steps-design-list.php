@@ -8,7 +8,7 @@ class WP_Steps_Design_List extends WP_Steps_Design {
     public function id() { return 'list'; }
     public function name() { return __('List', 'wp-steps'); }
     public function about() { return __('Cards one under another, linked by a line or arrows.', 'wp-steps'); }
-    public function supports() { return array('icon_position', 'card_style', 'card_radius', 'card_border', 'shadow', 'icon_style', 'arrow', 'label_align', 'image_size'); }
+    public function supports() { return array('icon_position', 'card_style', 'card_radius', 'card_border', 'shadow', 'arrow', 'label_align', 'image_size'); }
 
     public function step($p, $s) {
         return '<div class="wpst-step__card">' . $p['icon'] . '<div class="wpst-step__body">' . $p['label'] . $p['title'] . $p['text'] . '</div></div>'

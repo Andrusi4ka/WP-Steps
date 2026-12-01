@@ -230,11 +230,11 @@ check(!array_key_exists('max_width', WP_Steps_Settings::sanitize(array('max_widt
 $hr = WP_Steps_Render::markup(WP_Steps_Settings::sanitize(array('design' => 'wave', 'arc' => 99, 'arc_mobile' => 3, 'ring_gap' => 6, 'ring_gap_tablet' => 2)));
 check(strpos($hr, '--wpst-arc:40px;--wpst-arc-t:40px;--wpst-arc-m:3px;--wpst-rg:6px;--wpst-rg-t:2px;--wpst-rg-m:2px;') !== false, 'Half rings: per device, within limits');
 check(strpos(WP_Steps_Render::markup(WP_Steps_Settings::sanitize(array('design' => 'list'))), '--wpst-rg') === false && WP_Steps_Settings::defaults()['ring_gap'] === 8 && WP_Steps_Settings::defaults()['arc'] === 14, 'not in a List; 8px and 14px by default');
-// The circle (2026-11-23): Filled / Outline / None and its color; not chosen, from the old style (the step's, else the set's).
+// The circle (2026-11-23): Filled / Outline / None and its color; not chosen, from the step's old style (the set's is gone since 2026-11-25), else white.
 $cs = array('icon_style' => 'color');
-check(WP_Steps_Settings::icon_circle($cs, WP_Steps_Settings::step(array()))[1] === 'color' && WP_Steps_Settings::icon_circle(array('icon_style' => 'plain'), WP_Steps_Settings::step(array()))[0] === 'none'
-    && WP_Steps_Settings::icon_circle($cs, WP_Steps_Settings::step(array('icon_bg' => '#000000')))[1] === 'white' && WP_Steps_Settings::icon_circle($cs, WP_Steps_Settings::step(array('icon_shape' => 'outline')))[1] === 'outline'
-    && WP_Steps_Settings::icon_circle($cs, WP_Steps_Settings::step(array('icon_shape' => 'none', 'icon_bg' => '#000000')))[2] === '', 'Circle: from the old style; an own fill: a white circle class with it; Outline; None: no fill');
+check(WP_Steps_Settings::icon_circle(WP_Steps_Settings::step($cs))[1] === 'color' && WP_Steps_Settings::icon_circle(WP_Steps_Settings::step(array('icon_style' => 'plain')))[0] === 'none' && WP_Steps_Settings::icon_circle(WP_Steps_Settings::step(array()))[1] === 'white'
+    && WP_Steps_Settings::icon_circle(WP_Steps_Settings::step($cs + array('icon_bg' => '#000000')))[1] === 'white' && WP_Steps_Settings::icon_circle(WP_Steps_Settings::step($cs + array('icon_shape' => 'outline')))[1] === 'outline'
+    && WP_Steps_Settings::icon_circle(WP_Steps_Settings::step($cs + array('icon_shape' => 'none', 'icon_bg' => '#000000')))[2] === '', 'Circle: from the old style; an own fill: a white circle class with it; Outline; None: no fill');
 $csHtml = WP_Steps_Render::markup(WP_Steps_Settings::sanitize(array('icon_style' => 'white', 'steps' => array(array('title' => 'A', 'icon_shape' => 'outline', 'icon_bg' => '#123456')))));
 check(strpos($csHtml, 'wpst-step--icon-outline') !== false && strpos($csHtml, 'wpst-step--icon-bg') !== false && strpos($csHtml, '--wpst-ibg:#123456') !== false, 'its markup: Outline with its ring color');
 $sh = WP_Steps_Render::markup(WP_Steps_Settings::sanitize(array('shadow' => true, 'steps' => array(array('title' => 'A'), array('title' => 'B', 'icon_shadow' => false), array('title' => 'C', 'icon_shadow' => '')))));
