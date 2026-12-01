@@ -64,7 +64,7 @@
         (step.icon_radius_linked !== false ? CORNERS : [c0]).forEach(c => { step[dkey('icon_radius_' + c, device)] = value; });
         const box = input.closest('.wpst-radius-box');
         CORNERS.forEach(c => { const other = box.querySelector('[data-iradius-corner="' + c + '"]'); if (other !== input) other.value = step[dkey('icon_radius_' + c, device)] == null ? '' : step[dkey('icon_radius_' + c, device)]; });
-        box.querySelector('.wpst-radius-box__frame').style.borderRadius = CORNERS.map(c => { const v = cornerValue(step, c, device), u = step['icon_radius_' + c + '_unit'] || '%'; return v == null ? (uses('round_icons') ? '50%' : '0') : u === '%' ? v + '%' : Math.min(40, v / 2) + 'px'; }).join(' ');
+        box.querySelector('.wpst-radius-box__frame').style.borderRadius = CORNERS.map(c => { const v = cornerValue(step, c, device), u = step['icon_radius_' + c + '_unit'] || '%'; return v == null ? (roundIcon(step) ? '50%' : '0') : u === '%' ? v + '%' : Math.min(40, v / 2) + 'px'; }).join(' ');
         const field = box.closest('.wpst-field');
         field.querySelectorAll('.wpst-devices__btn').forEach(b => b.classList.toggle('has-value', CORNERS.some(c => step[dkey('icon_radius_' + c, b.dataset.device)] != null)));
         changed(false);

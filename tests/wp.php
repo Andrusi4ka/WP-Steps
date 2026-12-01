@@ -120,6 +120,16 @@ try {
     check(do_shortcode('[wp_steps id="' . $post . '"]') === '', 'shortcode: nothing for a draft');
     check(do_shortcode('[wp_steps id="' . get_option('page_on_front', 1) . '"]') === '' && do_shortcode('[wp_steps]') === '', 'shortcode: nothing for a post that is no set, nor without an id');
 
+    // Meander's photos (2026-12-01): the large file and a sizes as wide as the largest size they are shown at (here a step's 400px).
+    $img = get_posts(array('post_type' => 'attachment', 'post_mime_type' => 'image', 'posts_per_page' => 1, 'fields' => 'ids', 'post_status' => 'inherit'));
+    if ($img) {
+        $html = WP_Steps_Render::markup(WP_Steps_Settings::sanitize(array('design' => 'meander', 'steps' => array(array('title' => 'A', 'media' => 'image', 'image' => $img[0], 'icon_size_mobile' => 400)))));
+        $list = WP_Steps_Render::markup(WP_Steps_Settings::sanitize(array('design' => 'list', 'steps' => array(array('title' => 'A', 'media' => 'image', 'image' => $img[0])))));
+        // (WordPress 6.7+ starts a lazy image's sizes with "auto, ".)
+        check(strpos($html, '(max-width: 400px) 100vw, 400px"') !== false && strpos($html, 'src="' . wp_get_attachment_image_url($img[0], 'large') . '"') !== false
+            && strpos($list, 'src="' . wp_get_attachment_image_url($img[0], 'medium') . '"') !== false && strpos($list, '(max-width: 400px)') === false, 'Meander: the large file and sizes as large as shown; other designs the medium one');
+    }
+
     // uninstall.php's query reaches the Trash too ('any' would not).
     wp_trash_post($post);
     $ids = get_posts(array('post_type' => WP_Steps_Settings::POST_TYPE, 'post_status' => array_keys(get_post_stati()), 'posts_per_page' => -1, 'fields' => 'ids'));

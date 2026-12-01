@@ -164,8 +164,10 @@ class WP_Steps_Render {
             $ivars .= self::own_vars($step, 'icon_size', 'si', array(__CLASS__, 'px'));
             if (!empty($step['icon_color'])) { $ivars .= ';--wpst-ic:' . $step['icon_color']; }
             if ($ibg !== '') { $ivars .= ';--wpst-ibg:' . $ibg; }
+            // Its image in a box of its own (Aspect ratio / Custom, 2026-11-25): a box, not a circle, so its corners square unless set.
+            $imgbox = in_array('image_size', $supports, true) && !empty($step['image_size']) && WP_Steps_Settings::shows_image($step);
             // Its circle's corners per device (2026-11-23).
-            $iradii = WP_Steps_Settings::icon_radii($step, in_array('round_icons', $supports, true) ? '50%' : '0');
+            $iradii = WP_Steps_Settings::icon_radii($step, in_array('round_icons', $supports, true) && !$imgbox ? '50%' : '0');
             if ($iradii) { $ivars .= ';--wpst-ir:' . $iradii['desktop'] . ';--wpst-ir-t:' . $iradii['tablet'] . ';--wpst-ir-m:' . $iradii['mobile']; }
             // Its circle's shadow, as set in the step (2026-11-23).
             $ivars .= ';--wpst-ish:' . WP_Steps_Settings::icon_shadow_css($step);
@@ -198,7 +200,7 @@ class WP_Steps_Render {
                 else { $sclasses .= ' wpst-step--csh-off'; }
             }
             // Its image's box (2026-11-25): Aspect ratio / Custom height, the image filling it (fit, position); where the design has cards.
-            if (in_array('image_size', $supports, true) && !empty($step['image_size']) && WP_Steps_Settings::shows_image($step)) {
+            if ($imgbox) {
                 $sclasses .= ' wpst-step--img-box wpst-step--img-' . $step['image_size'];
                 $ivars .= $step['image_size'] === 'ratio' ? self::own_vars($step, 'image_ratio', 'iar', 'strval') : self::own_vars($step, 'image_height', 'ih', array(__CLASS__, 'px'));
                 if (!empty($step['image_fit'])) { $ivars .= ';--wpst-ifit:' . $step['image_fit']; }
@@ -297,7 +299,8 @@ class WP_Steps_Render {
                 . ($step['aside_text'] !== '' ? '<div class="wpst-step__aside-text"' . self::aside_style($step, 'aside_text', 'ax') . '>' . (WP_Steps_Settings::is_rich($step['aside_text']) ? $step['aside_text'] : nl2br($step['aside_text'])) . '</div>' : '') . '</div>';
         }
         $marker = '';
-        $icon = self::icon($step);
+        // Large photos (Meander, 2026-12-01): a file that fits the largest size it is shown at, not the medium one.
+        $icon = self::icon($step, in_array('photo', WP_Steps_Designs::get($s['design'])->supports(), true) ? max(array_merge(WP_Steps_Settings::sizes($s, 'photo'), array_map('intval', array_filter(array($step['icon_size'] ?? null, $step['icon_size_tablet'] ?? null, $step['icon_size_mobile'] ?? null), 'is_numeric')))) : 0);
         // Icon: the step's icon or image is its marker (none of its own: a dot), and is not drawn in its card / above the line too.
         if ($s['marker'] === 'icon') {
             $marker = '<span class="wpst-step__marker' . ($icon === '' ? ' wpst-step__marker--dot' : '') . '">' . $icon . '</span>';
@@ -311,13 +314,16 @@ class WP_Steps_Render {
             'icon' => $icon, 'title' => $title, 'text' => $text, 'aside' => $aside, 'marker' => $marker);
     }
 
-    // The step's icon in its circle: its own image, or one of the plugin's icons; '' without one.
-    public static function icon($step) {
+    // The step's icon in its circle: its own image, or one of the plugin's icons; '' without one. $width: the most px the image is
+    // shown at (0: an icon's circle, the medium file is enough): the large file and a sizes for it, so the browser picks a sharp one.
+    public static function icon($step, $width = 0) {
         $inner = '';
         // Its image or its icon, as the step chose (2026-11-23: Icon | Image); an image chosen but missing: nothing.
         $image = WP_Steps_Settings::shows_image($step);
         if ($image && $step['image'] && function_exists('wp_get_attachment_image')) {
-            $inner = wp_get_attachment_image($step['image'], 'medium', false, array('class' => 'wpst-step__img', 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async'));
+            $attrs = array('class' => 'wpst-step__img', 'alt' => '', 'loading' => 'lazy', 'decoding' => 'async');
+            if ($width > 0) { $attrs['sizes'] = '(max-width: ' . (int) $width . 'px) 100vw, ' . (int) $width . 'px'; }
+            $inner = wp_get_attachment_image($step['image'], $width > 0 ? 'large' : 'medium', false, $attrs);
         }
         if ($inner === '' && !$image) { $inner = WP_Steps_Icons::svg($step['icon']); }
         return $inner === '' ? '' : '<span class="wpst-step__icon" aria-hidden="true">' . $inner . '</span>';

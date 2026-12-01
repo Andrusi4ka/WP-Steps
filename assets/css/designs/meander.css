@@ -25,7 +25,13 @@
 .wpst--meander .wpst-step__icon{overflow:hidden;border-radius:var(--irad,50%)}
 .wpst--meander.wpst--marker-icon .wpst-step__marker{border-radius:var(--irad,50%)}
 .wpst--meander .wpst-step__icon img{width:calc(var(--isf,1)*100%);height:calc(var(--isf,1)*100%);object-fit:cover}
-.wpst--meander .wpst-step--icon-plain .wpst-step__icon img{width:100%;height:100%}
+/* Without a circle (None, 2026-12-01): an image whole in its square, as large as Size (Content size makes it smaller), nothing
+   cut off; its own corners only where set. An icon keeps its usual share. */
+.wpst--meander .wpst-step--icon-plain .wpst-step__icon:has(> img){width:calc(var(--icon)*var(--isf,1));height:calc(var(--icon)*var(--isf,1));border-radius:var(--irad,0)}
+.wpst--meander .wpst-step--icon-plain .wpst-step__icon img{width:100%;height:100%;object-fit:contain}
+/* An image in a box of its own (the step's Icon tab → Size: Aspect ratio / Custom; frontend.css sizes it and fits the image as set):
+   a box, so its corners square unless set (not the circle's 50%). */
+.wpst--meander .wpst-step--img-box .wpst-step__icon{border-radius:var(--irad,0)}
 
 .wpst--meander .wpst__steps{display:grid;grid-auto-rows:1fr;row-gap:var(--gap)}
 .wpst--meander .wpst-step{display:grid;grid-template-columns:minmax(0,1fr) var(--rail) minmax(0,1fr);align-items:center}

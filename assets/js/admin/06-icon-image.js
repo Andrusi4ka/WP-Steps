@@ -22,6 +22,8 @@
     }
     // What the step shows: its choice, else its image when it has one (as WP_Steps_Settings::shows_image()).
     const mediaOf = step => step.media || (step.image ? 'image' : 'icon');
+    // A step's circle round by default (Wave, Meander): not its image in a box of its own (Aspect ratio / Custom), square unless set.
+    const roundIcon = step => uses('round_icons') && !(uses('image_size') && step.image_size && mediaOf(step) === 'image');
     function imagePicker(image) {
         return '<div class="wpst-imagepick"><span class="wpst-imagepick__thumb" aria-hidden="true">' + (image ? '<img src="' + escape(image.url) + '" alt="">' : '<span class="dashicons dashicons-format-image"></span>') + '</span>'
             + '<span class="wpst-imagepick__name">' + (image ? escape(image.name) : 'No image') + '</span>'

@@ -382,6 +382,11 @@ const {chromium} = require('playwright-core');
         await openStep(0);await page.click('[data-step-tab="icon"]');
         assert.equal(await page.locator('#wpst-f-image_size').count(), 0, 'Wave: no image Size');
         await toSettings();
+        // Meander (2026-12-01): the image box too, its Size up to 480px, its usual Size the Photo size, Content size 100 % for an image.
+        await page.click('#wpst-design-button');await page.click('#wpst-design-select [data-design="meander"]');
+        await openStep(0);await page.click('[data-step-tab="icon"]');
+        assert.ok(await page.locator('#wpst-f-image_size').count() === 1 && (await page.locator('#wpst-f-icon_size').getAttribute('max')) === '480' && (await page.locator('#wpst-f-icon_size').getAttribute('placeholder')) === '200', 'Meander: image Size, up to 480, its Photo size as the usual');
+        await toSettings();
         // Progress (2026-11-25): Layout → Text alignment and Show icons; Markers with Number size for numbers.
         await page.click('#wpst-design-button');await page.click('#wpst-design-select [data-design="progress"]');await page.click('[data-block="layout"]');
         assert.ok(await page.locator('#wpst-f-progress_align').count() === 1 && await page.locator('#wpst-f-show_icons').count() === 1 && await page.locator('#wpst-f-icon_position').count() === 0, 'Progress: Text alignment, Show icons; no card Icon');

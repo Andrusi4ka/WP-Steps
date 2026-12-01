@@ -50,7 +50,7 @@ class WP_Steps_Settings {
     const LIMITS = array(
         // A shadow's offsets, blur and spread (px), as WP Swiper's (2026-11-23).
         'card_shadow_x' => array(-100, 100), 'card_shadow_y' => array(-100, 100), 'card_shadow_blur' => array(0, 100), 'card_shadow_spread' => array(-50, 50),
-        'gap' => array(0, 200), 'icon' => array(24, 240), 'title_size' => array(10, 80), 'text_size' => array(10, 40),
+        'gap' => array(0, 200), 'icon' => array(24, 480), 'title_size' => array(10, 80), 'text_size' => array(10, 40),
         'number_size' => array(16, 160), 'line_width' => array(1, 12), 'arc' => array(0, 40), 'ring_gap' => array(0, 40), 'icon_gap' => array(0, 200), 'line_radius' => array(0, 200),
         'photo' => array(60, 480), 'line_bend' => array(0, 200), 'photo_gap' => array(0, 200),
     );

@@ -28,7 +28,7 @@
                 + select('progress_align', 'Text alignment', [['center', 'Center'], ['left', 'Left']], {uses:'progress_align'})
                 + toggle('show_icons', 'Show icons', {uses:'show_icons'}))
                 // Meander (2026-12-01): the photos' size and which side the first one is on (then in turn).
-                + (uses('photo') ? card('Photos', respNumber('photo', 'Photo size', {to:320, uses:'photo', tip:'The circle of each step\'s photo (or icon). A step with a Size of its own (its Icon tab) keeps it.'})
+                + (uses('photo') ? card('Photos', respNumber('photo', 'Photo size', {to:480, uses:'photo', tip:'The circle of each step\'s photo (or icon). A step with a Size of its own (its Icon tab) keeps it.'})
                 + select('photo_side', 'First photo', [['left', 'Left'], ['right', 'Right']], {uses:'photo_side', tip:'The first step\'s photo on this side of the line, its texts on the other; the next steps in turn.'})
                 + select('photo_align', 'Photo alignment', [['center', 'Center'], ['line', 'At the line']], {uses:'photo_align', tip:'Center: in the middle of its half. At the line: next to the line, the gap below away.'})
                 + respNumber('photo_gap', 'Gap to the line', {to:100, uses:'photo_gap', tip:'From the line to the photo and to the texts.'})) : '')
@@ -110,7 +110,7 @@
                 + (media === 'image' && uses('image_size') ? imageBoxFields(step) : '')
                 // Size and Icon size, then Gap and Color (2026-11-23, user's request); all but Color per device.
                 + '<div class="wpst-row2">' + stepSize('icon_size', imgBox ? 'Width' : 'Size')
-                + stepSize('icon_scale', 'Content size', {disabled:imgBox, unit:'%', min:20, max:100, usual:media === 'image' ? 52 : style === 'plain' ? 50 : 44, tip:'The icon or image in its circle, % of the circle: larger, the circle around it narrower. With None, % of Size. Empty: the larger screen\'s, else the usual (its placeholder).'}) + '</div>'
+                + stepSize('icon_scale', 'Content size', {disabled:imgBox, unit:'%', min:20, max:100, usual:media === 'image' ? (uses('photo') ? 100 : 52) : style === 'plain' ? 50 : 44, tip:'The icon or image in its circle, % of the circle: larger, the circle around it narrower. With None, % of Size. Empty: the larger screen\'s, else the usual (its placeholder).'}) + '</div>'
                 // The icon's color and the circle's (fill or ring), no reset. (Wave's half rings: Settings → Line and markers.)
                 + row('wpst-row2 wpst-row2--colors', color('icon_color', 'Icon color', {def:'', reset:false, fallback:c.icon, disabled:media === 'image'})
                 + color('icon_bg', 'Background', {def:'', reset:false, fallback:c.bg, disabled:shape === 'none'}))

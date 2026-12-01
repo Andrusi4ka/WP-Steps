@@ -38,6 +38,8 @@ const near = (a, b) => Math.abs(a - b) < 2;
     cases.push({design:'meander', name:'meander-photos', s:{design:'meander', photo_side:'right', marker:'dot', line:'solid', line_bend:60, steps:steps(4).map(x => Object.assign({}, x, {media:'image', image:5}))}});
     // At the line (2026-12-01): each photo Gap to the line (10px, phones 4px) from the line's strip.
     cases.push({design:'meander', name:'meander-at-line', s:{design:'meander', photo_align:'line', photo_gap:10, photo_gap_mobile:4, photo:140, steps:steps(4)}, pgap:{1280:10, 820:10, 390:4}});
+    // Meander images (2026-12-01): a filled circle (round, cover), no circle (whole, in a square of Photo size), an Aspect ratio box (Contain, square corners).
+    cases.push({design:'meander', name:'meander-image-fits', s:{design:'meander', photo:150, steps:[{title:'A', media:'image', image:5}, {title:'B', media:'image', image:5, icon_shape:'none'}, {title:'C', media:'image', image:5, icon_shape:'none', image_size:'ratio', image_ratio:'4/5', image_fit:'contain'}]}, fits:true});
     cases.push({design:'meander', name:'meander-number-straight', s:{design:'meander', marker:'number', line_bend:0, photo_mobile:120, steps:steps(3)}});
     // Progress (2026-11-25): numbers, from the left with dots, a bar without markers.
     cases.push({design:'progress', name:'progress-number', s:{design:'progress', marker:'number', show_icons:false, steps:steps(5)}});
@@ -143,6 +145,13 @@ const near = (a, b) => Math.abs(a - b) < 2;
                     if (c.pgap) check(g.every((x, i) => Math.abs((i % 2 === 0) !== right ? x.rail[0] - x.media[2] - c.pgap[width] : x.media[0] - x.rail[2] - c.pgap[width]) < 1.5), name + ': each photo ' + c.pgap[width] + 'px from the line');
                     check(g.every((x, i) => i === g.length - 1 ? !x.curve : x.curve && Math.abs(x.curve[1] - (x.mark[1] + x.mark[3]) / 2) < 2 && Math.abs(x.curve[3] - (g[i + 1].mark[1] + g[i + 1].mark[3]) / 2) < 2), name + ': each curve from its marker to the next');
                 }
+            }
+            if (c.fits) {
+                const g = await page.evaluate(() => [...document.querySelectorAll('.wpst-step__icon')].map(i => { const b = i.getBoundingClientRect(), cs = getComputedStyle(i), im = getComputedStyle(i.querySelector('img')); return [b.width, b.height, cs.borderTopLeftRadius, im.objectFit]; }));
+                const p = width > 1024 ? 150 : width > 767 ? 150 : 150;
+                check(near(g[0][0], p) && near(g[0][1], p) && g[0][2] === '50%' && g[0][3] === 'cover', name + ': a filled circle, the photo covering it ' + JSON.stringify(g[0]));
+                check(near(g[1][0], p) && near(g[1][1], p) && g[1][2] === '0px' && g[1][3] === 'contain', name + ': no circle, the image whole in its square ' + JSON.stringify(g[1]));
+                check(near(g[2][0], p) && near(g[2][1], p * 5 / 4) && g[2][2] === '0px' && g[2][3] === 'contain', name + ': an Aspect ratio box, square corners ' + JSON.stringify(g[2]));
             }
             if (c.design === 'list') {
                 check(r.cards.every((b, i) => i === 0 || b.top > r.cards[i - 1].bottom), name + ': cards one under another');

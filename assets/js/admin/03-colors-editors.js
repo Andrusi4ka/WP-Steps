@@ -139,7 +139,7 @@
         const step = current();
         const up = UP[d] ? inherit(step, base, UP[d]) : null;
         if (up != null) return up;
-        return usual !== undefined ? usual : eff(base === 'icon_size' ? 'icon' : base, d);
+        return usual !== undefined ? usual : eff(base === 'icon_size' ? (uses('photo') ? 'photo' : 'icon') : base, d);
     }
     function stepIcons(base) {
         const step = current();
