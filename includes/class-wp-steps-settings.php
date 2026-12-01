@@ -23,7 +23,11 @@ class WP_Steps_Settings {
     const MAX_STEPS = 30;
 
     // Settings only some designs use (WP_Steps_Design::supports()); the rest apply to all.
-    const OPTIONAL = array('icon_position', 'card_style', 'card_radius', 'card_border', 'shadow', 'icon_style', 'marker', 'arrow', 'alternate', 'aside', 'arc', 'line_radius', 'label_align', 'image_size', 'progress_align', 'show_icons');
+    const OPTIONAL = array('icon_position', 'card_style', 'card_radius', 'card_border', 'shadow', 'icon_style', 'marker', 'arrow', 'alternate', 'aside', 'arc', 'line_radius', 'label_align', 'image_size', 'progress_align', 'show_icons',
+        // Meander (2026-12-01): its photos' size, the line's bend, the side of the first photo; round_icons: a step's circle round by default (Wave too).
+        'photo', 'line_bend', 'photo_side', 'round_icons',
+        // Meander (2026-12-01, user's request): the photo centred in its half or at the line, and the gap from the line to the photo and texts.
+        'photo_align', 'photo_gap');
 
     // Per-device sizes in px: their desktop defaults. Tablet and phone follow the larger screen until
     // they are given a value of their own (as WP Swiper: no defaults of their own).
@@ -36,7 +40,11 @@ class WP_Steps_Settings {
         'icon_gap' => 28,
         // Zigzag's line between markers: the radius of its corners (2026-11-24, user's choice: down from a marker, across the middle of
         // the gap, down to the next, with rounded corners instead of the flat S of two quarter ellipses).
-        'line_radius' => 24);
+        'line_radius' => 24,
+        // Meander (2026-12-01): the photos' size (the step's own Size wins) and how far the line bends out between two markers.
+        'photo' => 200, 'line_bend' => 40,
+        // Meander: from the edge of the line's strip to the photo and to the texts.
+        'photo_gap' => 16);
 
     // Numbers: [min, max].
     const LIMITS = array(
@@ -44,6 +52,7 @@ class WP_Steps_Settings {
         'card_shadow_x' => array(-100, 100), 'card_shadow_y' => array(-100, 100), 'card_shadow_blur' => array(0, 100), 'card_shadow_spread' => array(-50, 50),
         'gap' => array(0, 200), 'icon' => array(24, 240), 'title_size' => array(10, 80), 'text_size' => array(10, 40),
         'number_size' => array(16, 160), 'line_width' => array(1, 12), 'arc' => array(0, 40), 'ring_gap' => array(0, 40), 'icon_gap' => array(0, 200), 'line_radius' => array(0, 200),
+        'photo' => array(60, 480), 'line_bend' => array(0, 200), 'photo_gap' => array(0, 200),
     );
 
     // Lists to choose from: the first is the default.
@@ -62,6 +71,10 @@ class WP_Steps_Settings {
         'label_align'   => array('', 'left', 'center', 'right'),
         // Progress (2026-11-25): its marker and texts centred in each column, or from the left.
         'progress_align' => array('center', 'left'),
+        // Meander (2026-12-01): the first step's photo on the left (its text on the right) or the other way; then in turn.
+        'photo_side'    => array('left', 'right'),
+        // Meander: the photo in the middle of its half, or at the line (2026-12-01, user's request).
+        'photo_align'   => array('center', 'line'),
     );
 
     const SWITCHES = array('shadow', 'arrow', 'alternate', 'show_label', 'use_padding', 'show_icons');

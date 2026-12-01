@@ -16,6 +16,8 @@ trait WP_Steps_Settings_Defaults {
             'icon_align'    => '',
             'label_align'   => '',
             'progress_align' => 'center',
+            'photo_side'    => 'left',
+            'photo_align'   => 'center',
             // Progress: the steps' icons above the line (2026-11-25).
             'show_icons'    => true,
             // Per device (2026-11-24, user's request): tablet / phone null = the larger screen's; 'auto' there = the design's own.

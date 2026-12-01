@@ -335,14 +335,14 @@
         const step = current(), linked = step.icon_radius_linked !== false;
         const corner = c => {
             const unit = step['icon_radius_' + c + '_unit'] || '%', own = step[dkey('icon_radius_' + c, device)], up = device === 'desktop' ? null : cornerValue(step, c, UP[device]);
-            return '<span class="wpst-radius-input wpst-radius-box__corner wpst-radius-box__corner--' + c + '"><input type="number" id="wpst-f-icon_radius_' + c + '" data-iradius-corner="' + c + '" min="0" max="' + RADIUS_MAX[unit] + '" step="1" value="' + (own == null ? '' : escape(own)) + '" placeholder="' + (up != null ? up : unit === '%' && uses('arc') ? 50 : '') + '" aria-label="' + CORNER_NAMES[c] + ' radius (' + unit + ')">'
+            return '<span class="wpst-radius-input wpst-radius-box__corner wpst-radius-box__corner--' + c + '"><input type="number" id="wpst-f-icon_radius_' + c + '" data-iradius-corner="' + c + '" min="0" max="' + RADIUS_MAX[unit] + '" step="1" value="' + (own == null ? '' : escape(own)) + '" placeholder="' + (up != null ? up : unit === '%' && uses('round_icons') ? 50 : '') + '" aria-label="' + CORNER_NAMES[c] + ' radius (' + unit + ')">'
                 + '<span class="wpst-unit-pick" role="group" aria-label="' + CORNER_NAMES[c] + ' radius unit">' + Object.keys(RADIUS_MAX).map(u => '<button type="button" data-iradius-unit="' + c + '" data-unit="' + u + '" aria-pressed="' + (u === unit) + '">' + u + '</button>').join('') + '</span></span>';
         };
         const text = linked ? 'The corners are set together: click to set each on its own' : 'Each corner on its own: click to set them together';
         const icons = '<span class="wpst-devices" role="group" aria-label="Device">' + Object.entries(DEVICES).map(([d, [icon, name]]) =>
             '<button type="button" class="wpst-devices__btn' + (d === device ? ' is-active' : '') + (CORNERS.some(c => step[dkey('icon_radius_' + c, d)] != null) ? ' has-value' : '') + '" data-device="' + d + '" aria-pressed="' + (d === device) + '" aria-label="' + name + '" title="' + name + '"><span class="dashicons dashicons-' + icon + '" aria-hidden="true"></span></button>').join('') + '</span>';
         return '<div class="wpst-field wpst-field--radius' + (off ? ' is-disabled' : '') + '" data-field="icon_radius"><div class="wpst-field__head"><span class="wpst-field__label">Corners</span>' + tip('50% on each a circle, 0 a square. Empty: the larger screen\'s, else a circle.') + icons + '</div>'
-            + '<div class="wpst-radius-box"><span class="wpst-radius-box__frame" aria-hidden="true" style="border-radius:' + CORNERS.map(c => { const v = cornerValue(step, c, device), u = step['icon_radius_' + c + '_unit'] || '%'; return v == null ? (uses('arc') ? '50%' : '0') : u === '%' ? v + '%' : Math.min(40, v / 2) + 'px'; }).join(' ') + '"></span>'
+            + '<div class="wpst-radius-box"><span class="wpst-radius-box__frame" aria-hidden="true" style="border-radius:' + CORNERS.map(c => { const v = cornerValue(step, c, device), u = step['icon_radius_' + c + '_unit'] || '%'; return v == null ? (uses('round_icons') ? '50%' : '0') : u === '%' ? v + '%' : Math.min(40, v / 2) + 'px'; }).join(' ') + '"></span>'
             + CORNERS.map(corner).join('') + '<button type="button" class="wpst-radius-box__link" data-iradius-link aria-pressed="' + linked + '" aria-label="' + text + '" title="' + text + '">' + LINK_ICON + '</button></div></div>';
     }
     /*
@@ -643,6 +643,11 @@
             return card('Layout', respNumber('gap', 'Space between steps', {to:120})
                 + select('progress_align', 'Text alignment', [['center', 'Center'], ['left', 'Left']], {uses:'progress_align'})
                 + toggle('show_icons', 'Show icons', {uses:'show_icons'}))
+                // Meander (2026-12-01): the photos' size and which side the first one is on (then in turn).
+                + (uses('photo') ? card('Photos', respNumber('photo', 'Photo size', {to:320, uses:'photo', tip:'The circle of each step\'s photo (or icon). A step with a Size of its own (its Icon tab) keeps it.'})
+                + select('photo_side', 'First photo', [['left', 'Left'], ['right', 'Right']], {uses:'photo_side', tip:'The first step\'s photo on this side of the line, its texts on the other; the next steps in turn.'})
+                + select('photo_align', 'Photo alignment', [['center', 'Center'], ['line', 'At the line']], {uses:'photo_align', tip:'Center: in the middle of its half. At the line: next to the line, the gap below away.'})
+                + respNumber('photo_gap', 'Gap to the line', {to:100, uses:'photo_gap', tip:'From the line to the photo and to the texts.'})) : '')
                 + (uses('icon_position') ? card('Icon', row('wpst-row2', devSelect('icon_position', 'Position', {left:'Left', top:'Top', right:'Right', bottom:'Bottom'}, '') + align)
                 + respNumber('icon_gap', 'Gap', {to:100})) : '')
                 // Wave's half rings (2026-11-24, user's request: moved here from Line and markers).
@@ -662,11 +667,13 @@
                 + respNumber('line_width', 'Width', {to:8})
                 // Zigzag: the corners of the line between markers (2026-11-24).
                 + respNumber('line_radius', 'Corner radius', {to:100, uses:'line_radius'})
+                // Meander (2026-12-01): how far the line winds out between two markers.
+                + respNumber('line_bend', 'Bend', {to:100, uses:'line_bend', tip:'How far the line winds out to each side between two markers. 0: straight.'})
                 // Its color here, with the line (2026-11-24, user's request; it was under Colors).
                 // Color and Arrows in one row (2026-11-25, user's request).
                 + row('wpst-row2 wpst-row2--color-toggle', color('line_color', 'Color', {def:'', fallback:stepColors()[0]}) + toggle('arrow', 'Arrows', {uses:'arrow'})))
                 + card('Markers', choice('marker', 'Marker on the line', {ring:'Ring', dot:'Dot', number:'Number', icon:'Icon', none:'None'}, {uses:'marker', tip:'Number: a circle with the step\'s number (and the word set under Numbers).'})
-                + ((data.design === 'timeline' || data.design === 'progress') && data.marker === 'number' ? respNumber('number_size', 'Number size', {to:120, tip:'The numbered marker on the line.'}) : ''));
+                + ((data.design === 'timeline' || data.design === 'progress' || data.design === 'meander') && data.marker === 'number' ? respNumber('number_size', 'Number size', {to:120, tip:'The numbered marker on the line.'}) : ''));
         },
         numbering() {
             return card('Numbers', (data.design === 'zigzag' ? respNumber('number_size', 'Number size', {to:120, tip:'The large number beside each card.'}) : '')
@@ -906,7 +913,7 @@
         (step.icon_radius_linked !== false ? CORNERS : [c0]).forEach(c => { step[dkey('icon_radius_' + c, device)] = value; });
         const box = input.closest('.wpst-radius-box');
         CORNERS.forEach(c => { const other = box.querySelector('[data-iradius-corner="' + c + '"]'); if (other !== input) other.value = step[dkey('icon_radius_' + c, device)] == null ? '' : step[dkey('icon_radius_' + c, device)]; });
-        box.querySelector('.wpst-radius-box__frame').style.borderRadius = CORNERS.map(c => { const v = cornerValue(step, c, device), u = step['icon_radius_' + c + '_unit'] || '%'; return v == null ? (uses('arc') ? '50%' : '0') : u === '%' ? v + '%' : Math.min(40, v / 2) + 'px'; }).join(' ');
+        box.querySelector('.wpst-radius-box__frame').style.borderRadius = CORNERS.map(c => { const v = cornerValue(step, c, device), u = step['icon_radius_' + c + '_unit'] || '%'; return v == null ? (uses('round_icons') ? '50%' : '0') : u === '%' ? v + '%' : Math.min(40, v / 2) + 'px'; }).join(' ');
         const field = box.closest('.wpst-field');
         field.querySelectorAll('.wpst-devices__btn').forEach(b => b.classList.toggle('has-value', CORNERS.some(c => step[dkey('icon_radius_' + c, b.dataset.device)] != null)));
         changed(false);

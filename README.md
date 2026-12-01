@@ -1,6 +1,6 @@
 # WP Steps
 
-A WordPress plugin for steps and timelines: write the steps once, pick a design (List, Timeline, Zigzag, Wave, Progress), colors and sizes. Every design adapts to the width it has and folds into one column on narrow blocks. Insert with `[wp_steps id="…"]` or the WPBakery element.
+A WordPress plugin for steps and timelines: write the steps once, pick a design (List, Timeline, Zigzag, Wave, Progress, Meander), colors and sizes. Every design adapts to the width it has and folds into one column on narrow blocks. Insert with `[wp_steps id="…"]` or the WPBakery element.
 
 ## Development
 

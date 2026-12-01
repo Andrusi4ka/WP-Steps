@@ -15,7 +15,7 @@ const WIDTHS = [1280, 820, 390];
 const PADDING = 24;
 const ASIDE = {aside_title:'Side title', aside_text:'Side text of the step.'};
 const steps = n => Array.from({length:n}, (_, i) => Object.assign({title:'Step title ' + (i + 1), text:'A short description of the step, long enough to wrap on a phone.', icon:'flag'}, i % 2 ? {} : ASIDE));
-const FOLD = {list:0, timeline:600, zigzag:640, wave:720, progress:640};
+const FOLD = {list:0, timeline:600, zigzag:640, wave:720, progress:640, meander:640};
 
 let failed = 0, passed = 0;
 function check(ok, what) {
@@ -34,6 +34,11 @@ const near = (a, b) => Math.abs(a - b) < 2;
     cases.push({design:'timeline', name:'timeline-alternate', s:{design:'timeline', alternate:true, marker:'number', steps:steps(4)}});
     cases.push({design:'list', name:'list-border', s:{design:'list', card_border_top:2, card_border_right:2, card_border_bottom:2, card_border_left:6, card_padding_left:40, card_margin_left:20, card_radius_tl:24, icon_style:'color', steps:steps(3)}});
     cases.push({design:'wave', name:'wave-eight', s:{design:'wave', steps:steps(8)}});
+    // Meander (2026-12-01): photos (the first on the right), dots, a solid line, a larger bend; numbered markers, no bend.
+    cases.push({design:'meander', name:'meander-photos', s:{design:'meander', photo_side:'right', marker:'dot', line:'solid', line_bend:60, steps:steps(4).map(x => Object.assign({}, x, {media:'image', image:5}))}});
+    // At the line (2026-12-01): each photo Gap to the line (10px, phones 4px) from the line's strip.
+    cases.push({design:'meander', name:'meander-at-line', s:{design:'meander', photo_align:'line', photo_gap:10, photo_gap_mobile:4, photo:140, steps:steps(4)}, pgap:{1280:10, 820:10, 390:4}});
+    cases.push({design:'meander', name:'meander-number-straight', s:{design:'meander', marker:'number', line_bend:0, photo_mobile:120, steps:steps(3)}});
     // Progress (2026-11-25): numbers, from the left with dots, a bar without markers.
     cases.push({design:'progress', name:'progress-number', s:{design:'progress', marker:'number', show_icons:false, steps:steps(5)}});
     cases.push({design:'progress', name:'progress-left-dot', s:{design:'progress', marker:'dot', progress_align:'left', steps:steps(4)}});
@@ -115,6 +120,29 @@ const near = (a, b) => Math.abs(a - b) < 2;
             if (c.design === 'wave') {
                 check(folded ? r.orbs.every(b => near(b.left, r.orbs[0].left)) : r.orbs.every(b => near(b.top, r.orbs[0].top)), name + ': circles ' + (folded ? 'down the side' : 'on one line'));
                 if (!folded) check(r.orbs.every((b, i) => i === 0 || b.left >= r.orbs[i - 1].right - 1), name + ': circles do not overlap');
+            }
+            // Meander (2026-12-01): one line down the middle, photo and texts on its two sides in turn, each curve from its marker
+            // to the next; folded, the line on the left and the photo above the texts.
+            if (c.design === 'meander') {
+                const g = await page.evaluate(() => [...document.querySelectorAll('.wpst-step')].map(s => {
+                    const b = el => { const x = el && el.getBoundingClientRect(); return x ? [x.left, x.top, x.right, x.bottom] : null; };
+                    const curve = s.querySelector('.wpst-step__curve');
+                    return {media:b(s.querySelector('.wpst-step__media .wpst-step__icon')), body:b(s.querySelector('.wpst-step__body')), rail:b(s.querySelector('.wpst-step__rail')),
+                        mark:b(s.querySelector('.wpst-step__marker')), curve:curve && getComputedStyle(curve).display !== 'none' ? b(curve) : null};
+                }));
+                const right = c.s.photo_side === 'right';
+                check(g.every(x => near(x.rail[0], g[0].rail[0])), name + ': one line down');
+                check(g.every(x => x.media && x.media[2] - x.media[0] > 20), name + ': every step has its circle');
+                if (folded) {
+                    check(g[0].rail[0] - r.block.left < 80, name + ': the line on the left');
+                    check(g.every(x => x.media[3] <= x.body[1] + 1 && near(x.media[0], g[0].media[0])), name + ': the photo above the texts, one column');
+                    check(g.every(x => !x.curve), name + ': no curves');
+                } else {
+                    check(Math.abs((g[0].rail[0] + g[0].rail[2]) / 2 - (r.block.left + r.block.right) / 2) < 2, name + ': the line in the middle');
+                    check(g.every((x, i) => (i % 2 === 0) !== right ? x.media[2] <= x.rail[0] + 1 && x.body[0] >= x.rail[2] - 1 : x.media[0] >= x.rail[2] - 1 && x.body[2] <= x.rail[0] + 1), name + ': photo and texts on the two sides in turn');
+                    if (c.pgap) check(g.every((x, i) => Math.abs((i % 2 === 0) !== right ? x.rail[0] - x.media[2] - c.pgap[width] : x.media[0] - x.rail[2] - c.pgap[width]) < 1.5), name + ': each photo ' + c.pgap[width] + 'px from the line');
+                    check(g.every((x, i) => i === g.length - 1 ? !x.curve : x.curve && Math.abs(x.curve[1] - (x.mark[1] + x.mark[3]) / 2) < 2 && Math.abs(x.curve[3] - (g[i + 1].mark[1] + g[i + 1].mark[3]) / 2) < 2), name + ': each curve from its marker to the next');
+                }
             }
             if (c.design === 'list') {
                 check(r.cards.every((b, i) => i === 0 || b.top > r.cards[i - 1].bottom), name + ': cards one under another');

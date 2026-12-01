@@ -19,6 +19,7 @@ Write the steps once (a title, a text, an icon, a side text) and choose how they
 * **Zigzag** — cards from side to side with a large number and a curved line between the markers.
 * **Wave** — circles side by side with half rings that make a wave; texts below and above in turn.
 * **Progress** — steps in a row, a marker for each on one line (a number, a ring, a dot, the step's icon, or a bar), the icon above it and the texts under it.
+* **Meander** — a line winding down the middle, a dot on it for each step; a large round photo on one side, the texts on the other, in turn. Folds into the line on the left with the photo above the texts.
 
 Every design adapts to the width it has: on a narrow block (a phone, or a narrow column on a wide screen) it folds into one column. Sizes can be set for desktop, tablet and phone.
 

@@ -183,7 +183,7 @@ const {chromium} = require('playwright-core');
         // The design's select over the menu (2026-11-24): the one in use; open, its tiles; Esc closes.
         assert.ok((await page.locator('#wpst-design-button').textContent()).startsWith('Design') && (await page.locator('#wpst-design-button').textContent()).includes('List') && await page.locator('[data-block="design"]').count() === 0, 'Design: a select over the menu (List), no Design block');
         await page.click('#wpst-design-button');
-        assert.ok(await page.locator('.wpst-designselect__panel').isVisible() && await page.locator('#wpst-design-select [data-design]').count() === 5, 'open: the five designs');
+        assert.ok(await page.locator('.wpst-designselect__panel').isVisible() && await page.locator('#wpst-design-select [data-design]').count() === 6, 'open: the six designs');
         await page.keyboard.press('Escape');
         assert.ok(await page.locator('.wpst-designselect__panel').isHidden(), 'Esc: closed');
         // The Settings show only what the design uses (2026-11-24): List, then Wave and Zigzag.
@@ -389,6 +389,16 @@ const {chromium} = require('playwright-core');
         assert.equal(await page.locator('#wpst-f-number_size').count(), 1, 'Progress: Number size for numbered markers');
         await page.click('#wpst-design-button');await page.click('#wpst-design-select [data-design="list"]');await page.click('[data-block="layout"]');
         assert.equal(await page.locator('#wpst-f-progress_align').count(), 0, 'List: no Text alignment');
+        // Meander (2026-12-01): Layout → Photos (Photo size, First photo), Line → Bend, Number size for numbers; none of them in List.
+        assert.ok(await page.locator('#wpst-f-photo').count() === 0 && await page.locator('#wpst-f-photo_side').count() === 0, 'List: no Photos');
+        await page.click('#wpst-design-button');await page.click('#wpst-design-select [data-design="meander"]');await page.click('[data-block="layout"]');
+        assert.ok(await page.locator('#wpst-f-photo').count() === 1 && await page.locator('#wpst-f-photo_side').count() === 1 && await page.locator('#wpst-f-photo_align').count() === 1 && await page.locator('#wpst-f-photo_gap').count() === 1 && await page.locator('#wpst-f-icon_position').count() === 0, 'Meander: Photo size, First photo, Photo alignment, Gap to the line; no card Icon');
+        await page.click('[data-block="lines"]');
+        assert.equal(await page.locator('#wpst-f-line_bend').count(), 1, 'Meander: Line → Bend');
+        await page.click('[data-choice="marker"][data-value="number"]');
+        assert.equal(await page.locator('#wpst-f-number_size').count(), 1, 'Meander: Number size for numbered markers');
+        await page.click('#wpst-design-button');await page.click('#wpst-design-select [data-design="zigzag"]');await page.click('[data-block="lines"]');
+        assert.equal(await page.locator('#wpst-f-line_bend').count(), 0, 'Zigzag: no Bend');
         assert.deepEqual(errors, [], 'no script errors');
         console.log('Editor checks passed: the Title and Text tabs, their editors, Font size per device, Font weight, Color, Tag.');
     } finally {

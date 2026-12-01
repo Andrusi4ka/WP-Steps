@@ -1,0 +1,70 @@
+/*
+ * WP Steps — Meander (2026-12-01): each step a row of three columns, photo | the line with its marker | texts, the photo and
+ * the texts changing sides from step to step (wpst--photo-right: the first photo on the right). The rows are as tall as each
+ * other (1fr), so the curve from a marker to the next is exactly its row plus the gap tall: one bend out to one side and back
+ * (half a sine wave stretched to it, its width twice the Bend; the next one mirrored, so they make one smooth wave). Below 640px
+ * (WP_Steps_Design_Meander::stack_below()): the line straight down the left, the photo above the texts.
+ *
+ * Per device (WP_Steps_Render::markup()): --wpst-photo (the photos' size: the step's own Size wins), --wpst-bend, --wpst-pgap
+ * (Gap to the line: from the edge of the line's strip to the photo and to the texts). wpst--photo-line: the photo at the line
+ * (its gap away), else in the middle of its half.
+ */
+.wpst--meander{--photo:var(--wpst-photo,200px);--bend:var(--wpst-bend,40px);--pgap:var(--wpst-pgap,16px);--mark:26px;--rail:max(calc(2*var(--bend) + 24px),calc(var(--mark) + 24px));--rail-s:calc(var(--mark) + 16px)}
+@media (max-width:1024px){.wpst--meander{--photo:var(--wpst-photo-t,var(--wpst-photo,200px));--bend:var(--wpst-bend-t,var(--wpst-bend,40px));--pgap:var(--wpst-pgap-t,var(--wpst-pgap,16px))}}
+@media (max-width:767px){.wpst--meander{--photo:var(--wpst-photo-m,var(--wpst-photo-t,var(--wpst-photo,200px)));--bend:var(--wpst-bend-m,var(--wpst-bend-t,var(--wpst-bend,40px)));--pgap:var(--wpst-pgap-m,var(--wpst-pgap-t,var(--wpst-pgap,16px)))}}
+.wpst--meander.wpst--marker-dot{--mark:16px}
+.wpst--meander.wpst--marker-number{--mark:var(--num)}
+.wpst--meander.wpst--marker-icon{--mark:var(--icon)}
+.wpst--meander.wpst--marker-none{--mark:0px}
+
+/* The photo: the step's circle, as large as Photo size unless the step has a Size of its own. */
+.wpst--meander .wpst-step{--icon:var(--wpst-si,var(--photo))}
+@media (max-width:1024px){.wpst--meander .wpst-step{--icon:var(--wpst-si-t,var(--wpst-si,var(--photo)))}}
+@media (max-width:767px){.wpst--meander .wpst-step{--icon:var(--wpst-si-m,var(--wpst-si-t,var(--wpst-si,var(--photo))))}}
+/* An image fills its circle (a smaller Content size keeps a frame around it); an icon keeps its usual share. */
+.wpst--meander .wpst-step__icon{overflow:hidden;border-radius:var(--irad,50%)}
+.wpst--meander.wpst--marker-icon .wpst-step__marker{border-radius:var(--irad,50%)}
+.wpst--meander .wpst-step__icon img{width:calc(var(--isf,1)*100%);height:calc(var(--isf,1)*100%);object-fit:cover}
+.wpst--meander .wpst-step--icon-plain .wpst-step__icon img{width:100%;height:100%}
+
+.wpst--meander .wpst__steps{display:grid;grid-auto-rows:1fr;row-gap:var(--gap)}
+.wpst--meander .wpst-step{display:grid;grid-template-columns:minmax(0,1fr) var(--rail) minmax(0,1fr);align-items:center}
+.wpst--meander .wpst-step__media{grid-column:1;grid-row:1;display:flex;justify-content:center;min-width:0;padding:0 var(--pgap)}
+/* At the line: against the line's side of its half, its gap away (the left half here; the right half below). */
+.wpst--meander.wpst--photo-line .wpst-step__media{justify-content:flex-end;padding:0 var(--pgap) 0 0}
+.wpst--meander .wpst-step__media .wpst-step__icon{max-width:100%}
+.wpst--meander .wpst-step__rail{position:relative;grid-column:2;grid-row:1;align-self:stretch;display:flex;align-items:center;justify-content:center}
+.wpst--meander .wpst-step__body{grid-column:3;grid-row:1;padding:0 0 0 var(--pgap);text-align:left}
+/* In turn (only side by side, so the folded rules below need not outweigh these): the photo on the right, the texts on the
+   left, aligned to the line. */
+@container wpst (min-width:640.02px){
+    .wpst--meander .wpst-step:nth-child(even) .wpst-step__media,.wpst--meander.wpst--photo-right .wpst-step:nth-child(odd) .wpst-step__media{grid-column:3}
+    .wpst--meander .wpst-step:nth-child(even) .wpst-step__body,.wpst--meander.wpst--photo-right .wpst-step:nth-child(odd) .wpst-step__body{grid-column:1;padding:0 var(--pgap) 0 0;text-align:right}
+    .wpst--meander.wpst--photo-right .wpst-step:nth-child(even) .wpst-step__media{grid-column:1}
+    .wpst--meander.wpst--photo-right .wpst-step:nth-child(even) .wpst-step__body{grid-column:3;padding:0 0 0 var(--pgap);text-align:left}
+    .wpst--meander.wpst--photo-line .wpst-step:nth-child(even) .wpst-step__media,.wpst--meander.wpst--photo-line.wpst--photo-right .wpst-step:nth-child(odd) .wpst-step__media{justify-content:flex-start;padding:0 0 0 var(--pgap)}
+    .wpst--meander.wpst--photo-line.wpst--photo-right .wpst-step:nth-child(even) .wpst-step__media{justify-content:flex-end;padding:0 var(--pgap) 0 0}
+}
+
+
+/* The line to the next marker: from this marker's middle down to the next one's (its row plus the gap). */
+.wpst--meander .wpst-step__curve{position:absolute;z-index:0;top:50%;left:50%;width:calc(2*var(--bend) + var(--lw));height:calc(100% + var(--gap));overflow:visible;transform:translateX(-50%);pointer-events:none}
+.wpst--meander .wpst-step:nth-child(even) .wpst-step__curve{transform:translateX(-50%) scaleX(-1)}
+.wpst--meander .wpst-step__curve path{fill:none;stroke:var(--line);stroke-width:var(--lw);stroke-linecap:round}
+.wpst--meander.wpst--line-dotted .wpst-step__curve path{stroke-dasharray:0 calc(var(--lw)*2.4)}
+.wpst--meander.wpst--line-dashed .wpst-step__curve path{stroke-dasharray:calc(var(--lw)*4) calc(var(--lw)*3);stroke-linecap:butt}
+.wpst--meander.wpst--line-none .wpst-step__curve{display:none}
+
+@container wpst (max-width:640px){
+    .wpst--meander .wpst__steps{display:flex;flex-direction:column;gap:var(--gap)}
+    .wpst--meander .wpst-step{grid-template-columns:var(--rail-s) minmax(0,1fr);align-items:start}
+    .wpst--meander .wpst-step__rail{grid-column:1;grid-row:1/span 2;align-items:flex-start}
+    .wpst--meander .wpst-step__media,.wpst--meander.wpst--photo-line .wpst-step__media{grid-column:2;grid-row:1;justify-content:flex-start;padding:0 0 14px var(--pgap)}
+    .wpst--meander .wpst-step__body{grid-column:2;grid-row:2;padding:0 0 0 var(--pgap);text-align:left}
+    .wpst--meander .wpst-step__media:empty{display:none}
+    .wpst--meander .wpst-step:has(.wpst-step__media:empty) .wpst-step__body{grid-row:1}
+    /* Straight down the left, from this marker across the gap to the next. */
+    .wpst--meander .wpst-step__curve{display:none}
+    .wpst--meander .wpst-step__rail::before{content:"";position:absolute;top:calc(var(--mark)/2);bottom:calc(-1*var(--gap));left:50%;border-left:var(--lw) var(--ls) var(--line);transform:translateX(-50%)}
+    .wpst--meander .wpst-step:last-child .wpst-step__rail::before{display:none}
+}

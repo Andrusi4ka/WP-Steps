@@ -27,6 +27,11 @@
             return card('Layout', respNumber('gap', 'Space between steps', {to:120})
                 + select('progress_align', 'Text alignment', [['center', 'Center'], ['left', 'Left']], {uses:'progress_align'})
                 + toggle('show_icons', 'Show icons', {uses:'show_icons'}))
+                // Meander (2026-12-01): the photos' size and which side the first one is on (then in turn).
+                + (uses('photo') ? card('Photos', respNumber('photo', 'Photo size', {to:320, uses:'photo', tip:'The circle of each step\'s photo (or icon). A step with a Size of its own (its Icon tab) keeps it.'})
+                + select('photo_side', 'First photo', [['left', 'Left'], ['right', 'Right']], {uses:'photo_side', tip:'The first step\'s photo on this side of the line, its texts on the other; the next steps in turn.'})
+                + select('photo_align', 'Photo alignment', [['center', 'Center'], ['line', 'At the line']], {uses:'photo_align', tip:'Center: in the middle of its half. At the line: next to the line, the gap below away.'})
+                + respNumber('photo_gap', 'Gap to the line', {to:100, uses:'photo_gap', tip:'From the line to the photo and to the texts.'})) : '')
                 + (uses('icon_position') ? card('Icon', row('wpst-row2', devSelect('icon_position', 'Position', {left:'Left', top:'Top', right:'Right', bottom:'Bottom'}, '') + align)
                 + respNumber('icon_gap', 'Gap', {to:100})) : '')
                 // Wave's half rings (2026-11-24, user's request: moved here from Line and markers).
@@ -46,11 +51,13 @@
                 + respNumber('line_width', 'Width', {to:8})
                 // Zigzag: the corners of the line between markers (2026-11-24).
                 + respNumber('line_radius', 'Corner radius', {to:100, uses:'line_radius'})
+                // Meander (2026-12-01): how far the line winds out between two markers.
+                + respNumber('line_bend', 'Bend', {to:100, uses:'line_bend', tip:'How far the line winds out to each side between two markers. 0: straight.'})
                 // Its color here, with the line (2026-11-24, user's request; it was under Colors).
                 // Color and Arrows in one row (2026-11-25, user's request).
                 + row('wpst-row2 wpst-row2--color-toggle', color('line_color', 'Color', {def:'', fallback:stepColors()[0]}) + toggle('arrow', 'Arrows', {uses:'arrow'})))
                 + card('Markers', choice('marker', 'Marker on the line', {ring:'Ring', dot:'Dot', number:'Number', icon:'Icon', none:'None'}, {uses:'marker', tip:'Number: a circle with the step\'s number (and the word set under Numbers).'})
-                + ((data.design === 'timeline' || data.design === 'progress') && data.marker === 'number' ? respNumber('number_size', 'Number size', {to:120, tip:'The numbered marker on the line.'}) : ''));
+                + ((data.design === 'timeline' || data.design === 'progress' || data.design === 'meander') && data.marker === 'number' ? respNumber('number_size', 'Number size', {to:120, tip:'The numbered marker on the line.'}) : ''));
         },
         numbering() {
             return card('Numbers', (data.design === 'zigzag' ? respNumber('number_size', 'Number size', {to:120, tip:'The large number beside each card.'}) : '')

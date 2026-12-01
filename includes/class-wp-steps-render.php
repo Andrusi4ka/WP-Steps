@@ -88,6 +88,9 @@ class WP_Steps_Render {
         }
         // Progress (2026-11-25): its texts from the left.
         if (in_array('progress_align', $supports, true) && $s['progress_align'] === 'left') { $classes[] = 'wpst--palign-left'; }
+        // Meander (2026-12-01): the first photo on the right.
+        if (in_array('photo_side', $supports, true) && $s['photo_side'] === 'right') { $classes[] = 'wpst--photo-right'; }
+        if (in_array('photo_align', $supports, true) && $s['photo_align'] === 'line') { $classes[] = 'wpst--photo-line'; }
         // The step number's alignment (2026-11-25): wpst--lalign-<left|center|right>; none: the design's.
         if (!empty($s['label_align']) && in_array('label_align', $supports, true)) { $classes[] = 'wpst--lalign-' . $s['label_align']; }
         // Cards are always filled (a Border on top where set): much CSS reads wpst--card-filled.
@@ -101,6 +104,10 @@ class WP_Steps_Render {
         foreach (self::SIZE_VARS as $key => $name) { self::device_vars($vars, $name, WP_Steps_Settings::sizes($s, $key), 'px'); }
         // Zigzag's line corners (2026-11-24); the half rings (Wave): thickness and gap per device (2026-11-24: the set's again).
         if (in_array('line_radius', $supports, true)) { self::device_vars($vars, 'lr', WP_Steps_Settings::sizes($s, 'line_radius'), 'px'); }
+        // Meander (2026-12-01): the photos' size and the line's bend per device.
+        foreach (array('photo' => 'photo', 'line_bend' => 'bend', 'photo_gap' => 'pgap') as $key => $name) {
+            if (in_array($key, $supports, true)) { self::device_vars($vars, $name, WP_Steps_Settings::sizes($s, $key), 'px'); }
+        }
         if (in_array('arc', $supports, true)) {
             foreach (array('arc' => 'arc', 'ring_gap' => 'rg') as $key => $name) { self::device_vars($vars, $name, WP_Steps_Settings::sizes($s, $key), 'px'); }
         }
@@ -158,7 +165,7 @@ class WP_Steps_Render {
             if (!empty($step['icon_color'])) { $ivars .= ';--wpst-ic:' . $step['icon_color']; }
             if ($ibg !== '') { $ivars .= ';--wpst-ibg:' . $ibg; }
             // Its circle's corners per device (2026-11-23).
-            $iradii = WP_Steps_Settings::icon_radii($step, in_array('arc', $supports, true) ? '50%' : '0');
+            $iradii = WP_Steps_Settings::icon_radii($step, in_array('round_icons', $supports, true) ? '50%' : '0');
             if ($iradii) { $ivars .= ';--wpst-ir:' . $iradii['desktop'] . ';--wpst-ir-t:' . $iradii['tablet'] . ';--wpst-ir-m:' . $iradii['mobile']; }
             // Its circle's shadow, as set in the step (2026-11-23).
             $ivars .= ';--wpst-ish:' . WP_Steps_Settings::icon_shadow_css($step);
