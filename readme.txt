@@ -4,7 +4,7 @@ Tags: steps, timeline, process, infographic, wpbakery
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,12 @@ No script on the page: the designs are CSS only, and each design's stylesheet lo
 Who may edit, add or delete the sets of steps and use the WPBakery element is set per role under WP Steps → Settings (Administrators always may).
 
 == Changelog ==
+
+= 1.1.0 =
+* A new design, Meander: a thin line winding smoothly down the middle, a marker on it for each step; a large round photo on one side of it and the texts on the other, in turn. Photo size and the gap to the line per device, the first photo on the left or the right, the photo in the middle of its half or at the line, how far the line bends (0 = straight). On narrow blocks the line runs down the left with the photo above the texts.
+* A step without an image shows its icon in the same circle; in Meander and Wave a step's circle is round unless it has corners of its own.
+* Deleting the plugin now deletes the sets of steps in the Trash too.
+* Smaller fixes: the WPBakery element's link to the sets opens safely in a new tab; a step link without a title is named "Step N" in your language.
 
 = 1.0.0 =
 * First release: List, Timeline, Zigzag, Wave and Progress designs; the editor with a live-size preview on desktop, tablet and phone; the shortcode and the WPBakery element.
