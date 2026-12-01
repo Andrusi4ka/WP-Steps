@@ -3,7 +3,7 @@
  * Plugin Name:       WP Steps
  * Plugin URI:        https://github.com/Andrusi4ka/WP-Steps
  * Description:       Steps and timelines: a list of steps drawn in one of several designs (list, timeline, zigzag, wave, progress, meander), with icons, numbers and colors running from the first step to the last. Adapts to the width it has. Insert with a shortcode or the WPBakery element.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Relevant AS
@@ -17,7 +17,7 @@
 // "Update URI": updates come from this plugin's GitHub releases (wp_steps_updates()), never from wordpress.org.
 defined('ABSPATH') || exit;
 
-define('WP_STEPS_VERSION', '1.1.0');
+define('WP_STEPS_VERSION', '1.1.1');
 define('WP_STEPS_REPOSITORY', 'https://github.com/Andrusi4ka/WP-Steps/');
 define('WP_STEPS_FILE', __FILE__);
 define('WP_STEPS_DIR', plugin_dir_path(__FILE__));

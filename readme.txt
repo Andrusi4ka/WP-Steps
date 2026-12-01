@@ -4,7 +4,7 @@ Tags: steps, timeline, process, infographic, wpbakery
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,12 @@ No script on the page: the designs are CSS only, and each design's stylesheet lo
 Who may edit, add or delete the sets of steps and use the WPBakery element is set per role under WP Steps → Settings (Administrators always may).
 
 == Changelog ==
+
+= 1.1.1 =
+* Meander: a step's photo can be fitted as you like (its Icon tab → Size: Default, Aspect ratio or Custom height; Object-fit Cover or Contain; Object position). A photo in a box of its own has square corners unless you round them.
+* Meander: without a circle (None) a photo shows whole, nothing cut off, e.g. a dish cut out on a transparent background.
+* Meander's photos stay sharp at large sizes and on high-density screens (a larger file is used where needed).
+* A step's Size and Meander's Photo size go up to 480px.
 
 = 1.1.0 =
 * A new design, Meander: a thin line winding smoothly down the middle, a marker on it for each step; a large round photo on one side of it and the texts on the other, in turn. Photo size and the gap to the line per device, the first photo on the left or the right, the photo in the middle of its half or at the line, how far the line bends (0 = straight). On narrow blocks the line runs down the left with the photo above the texts.
