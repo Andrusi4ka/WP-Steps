@@ -1,4 +1,4 @@
-# Publishes a release with wp-steps.zip for every "vX.Y.Z" tag; sites with the plugin then see the update under Plugins
+# Publishes a release with wp-steps.zip and update.json for every "vX.Y.Z" tag; sites with the plugin then see the update under Plugins
 # (wp-steps.php: wp_steps_updates()). Only once the tests (tests.yml) have passed for that tag: otherwise no release.
 # As WP Banner's.
 name: Release
@@ -58,7 +58,16 @@ jobs:
           cd ..
           zip -qr ../wp-steps.zip wp-steps
 
+      # What the sites read to see the update (instead of GitHub's API, which allows few requests): no release without it.
+      - name: Build update.json
+        run: |
+          php .github/update-json.php > update.json
+          jq -e --arg version "${GITHUB_REF_NAME#v}" '.version == $version and (.sections.changelog | contains($version)) and (.download_url | endswith("/v" + $version + "/wp-steps.zip"))' update.json
+
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          files: wp-steps.zip
+          files: |
+            wp-steps.zip
+            update.json
+          fail_on_unmatched_files: true
           generate_release_notes: true

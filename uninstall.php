@@ -17,3 +17,7 @@ foreach (array('wp_steps_roles', 'wp_steps_version', 'wp_steps_updated_from') as
 }
 delete_site_option('external_updates-wp-steps');
 delete_metadata('user', 0, 'wp_steps_seen_version', '', true);
+
+// Tells the centre (beacon/README.md).
+require_once __DIR__ . '/beacon/load.php';
+Relevant_Beacon_Loader::uninstall('wp-steps');
