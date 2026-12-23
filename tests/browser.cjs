@@ -15,7 +15,7 @@ const WIDTHS = [1280, 820, 390];
 const PADDING = 24;
 const ASIDE = {aside_title:'Side title', aside_text:'Side text of the step.'};
 const steps = n => Array.from({length:n}, (_, i) => Object.assign({title:'Step title ' + (i + 1), text:'A short description of the step, long enough to wrap on a phone.', icon:'flag'}, i % 2 ? {} : ASIDE));
-const FOLD = {list:0, timeline:600, zigzag:640, wave:720, progress:640, meander:640};
+const FOLD = {list:0, timeline:600, zigzag:640, wave:720, progress:640, meander:640, route:640, postcard:640};
 
 let failed = 0, passed = 0;
 function check(ok, what) {
@@ -41,6 +41,12 @@ const near = (a, b) => Math.abs(a - b) < 2;
     // Meander images (2026-12-01): a filled circle (round, cover), no circle (whole, in a square of Photo size), an Aspect ratio box (Contain, square corners).
     cases.push({design:'meander', name:'meander-image-fits', s:{design:'meander', photo:150, steps:[{title:'A', media:'image', image:5}, {title:'B', media:'image', image:5, icon_shape:'none'}, {title:'C', media:'image', image:5, icon_shape:'none', image_size:'ratio', image_ratio:'4/5', image_fit:'contain'}]}, fits:true});
     cases.push({design:'meander', name:'meander-number-straight', s:{design:'meander', marker:'number', line_bend:0, photo_mobile:120, steps:steps(3)}});
+    // Route and Postcard (2026-12-23): photos in turn (the first on the right), the step's icon on the line beside its photo; numbered markers, a straight route.
+    const photos = n => steps(n).map(x => Object.assign({}, x, {media:'image', image:5}));
+    cases.push({design:'route', name:'route-photos', s:{design:'route', photo_side:'right', marker:'icon', line:'dashed', line_bend:60, photo_gap:24, steps:photos(4)}, pgap:{1280:24, 820:24, 390:24}});
+    cases.push({design:'route', name:'route-number-straight', s:{design:'route', marker:'number', line_bend:0, steps:photos(3)}});
+    cases.push({design:'postcard', name:'postcard-photos', s:{design:'postcard', marker:'icon', steps:photos(4)}});
+    cases.push({design:'postcard', name:'postcard-right', s:{design:'postcard', photo_side:'right', marker:'none', line:'solid', steps:photos(3)}});
     // Progress (2026-11-25): numbers, from the left with dots, a bar without markers.
     cases.push({design:'progress', name:'progress-number', s:{design:'progress', marker:'number', show_icons:false, steps:steps(5)}});
     cases.push({design:'progress', name:'progress-left-dot', s:{design:'progress', marker:'dot', progress_align:'left', steps:steps(4)}});
@@ -144,6 +150,57 @@ const near = (a, b) => Math.abs(a - b) < 2;
                     check(g.every((x, i) => (i % 2 === 0) !== right ? x.media[2] <= x.rail[0] + 1 && x.body[0] >= x.rail[2] - 1 : x.media[0] >= x.rail[2] - 1 && x.body[2] <= x.rail[0] + 1), name + ': photo and texts on the two sides in turn');
                     if (c.pgap) check(g.every((x, i) => Math.abs((i % 2 === 0) !== right ? x.rail[0] - x.media[2] - c.pgap[width] : x.media[0] - x.rail[2] - c.pgap[width]) < 1.5), name + ': each photo ' + c.pgap[width] + 'px from the line');
                     check(g.every((x, i) => i === g.length - 1 ? !x.curve : x.curve && Math.abs(x.curve[1] - (x.mark[1] + x.mark[3]) / 2) < 2 && Math.abs(x.curve[3] - (g[i + 1].mark[1] + g[i + 1].mark[3]) / 2) < 2), name + ': each curve from its marker to the next');
+                }
+            }
+            // Route (2026-12-23): as Meander, one route down the middle, photo and texts on its two sides in turn, each curve from its
+            // marker to the next, the boat after the last; with images the photo fills its half (4/3) and Marker Icon keeps it.
+            if (c.design === 'route') {
+                const g = await page.evaluate(() => [...document.querySelectorAll('.wpst-step')].map(s => {
+                    const b = el => { const x = el && el.getBoundingClientRect(); return x ? [x.left, x.top, x.right, x.bottom] : null; };
+                    const curve = s.querySelector('.wpst-step__curve');
+                    return {media:b(s.querySelector('.wpst-step__media .wpst-step__icon')), half:b(s.querySelector('.wpst-step__media')), body:b(s.querySelector('.wpst-step__body')), rail:b(s.querySelector('.wpst-step__rail')),
+                        mark:b(s.querySelector('.wpst-step__marker')), img:!!s.querySelector('.wpst-step__media img'), glyph:!!s.querySelector('.wpst-step__marker .wpst-step__glyph svg'),
+                        boat:!!s.querySelector('.wpst-step__boat'), curve:curve && getComputedStyle(curve).display !== 'none' ? b(curve) : null};
+                }));
+                const right = c.s.photo_side === 'right';
+                check(g.every(x => near(x.rail[0], g[0].rail[0])), name + ': one route down');
+                const withImg = c.s.steps[0].media === 'image';
+                check(g.every(x => x.media && x.img === withImg), name + ': every step has its ' + (withImg ? 'photo' : 'icon'));
+                if (c.s.marker === 'icon') check(g.every(x => x.glyph), name + ': the step\'s icon on the line, its photo kept');
+                check(g.every((x, i) => x.boat === (i === g.length - 1)), name + ': the boat after the last marker only');
+                if (folded) {
+                    check(g[0].rail[0] - r.block.left < 90, name + ': the route on the left');
+                    check(g.every(x => x.media[3] <= x.body[1] + 1 && near(x.media[0], g[0].media[0])), name + ': the photo above the texts, one column');
+                    check(g.every(x => !x.curve), name + ': no curves');
+                } else {
+                    check(Math.abs((g[0].rail[0] + g[0].rail[2]) / 2 - (r.block.left + r.block.right) / 2) < 2, name + ': the route in the middle');
+                    check(g.every((x, i) => (i % 2 === 0) !== right ? x.media[2] <= x.rail[0] + 1 && x.body[0] >= x.rail[2] - 1 : x.media[0] >= x.rail[2] - 1 && x.body[2] <= x.rail[0] + 1), name + ': photo and texts on the two sides in turn');
+                    if (withImg) check(g.every(x => Math.abs((x.media[2] - x.media[0]) / (x.media[3] - x.media[1]) - 4 / 3) < .02), name + ': photos 4/3');
+                    if (c.pgap) check(g.every((x, i) => Math.abs((i % 2 === 0) !== right ? x.rail[0] - x.media[2] - c.pgap[width] : x.media[0] - x.rail[2] - c.pgap[width]) < 1.5), name + ': each photo the whole half, ' + c.pgap[width] + 'px from the route');
+                    check(g.every((x, i) => i === g.length - 1 ? !x.curve : x.curve && Math.abs(x.curve[1] - (x.mark[1] + x.mark[3]) / 2) < 2 && Math.abs(x.curve[3] - (g[i + 1].mark[1] + g[i + 1].mark[3]) / 2) < 2), name + ': each curve from its marker to the next');
+                }
+            }
+            // Postcard (2026-12-23): the cards and texts in turn, a stamp with the number on each card, a trail from each card to
+            // the next (none after the last); folded, one column, the card above its texts, no trail.
+            if (c.design === 'postcard') {
+                const g = await page.evaluate(() => [...document.querySelectorAll('.wpst-step')].map(s => {
+                    const b = el => { const x = el && el.getBoundingClientRect(); return x ? [x.left, x.top, x.right, x.bottom] : null; };
+                    const trail = s.querySelector('.wpst-step__trail');
+                    return {card:b(s.querySelector('.wpst-step__frame')), body:b(s.querySelector('.wpst-step__body')), stamp:b(s.querySelector('.wpst-step__media > .wpst-step__label')),
+                        img:!!s.querySelector('.wpst-step__frame img'), glyph:!!s.querySelector('.wpst-step__head .wpst-step__glyph svg'), trail:trail && getComputedStyle(trail).display !== 'none' ? b(trail) : null};
+                }));
+                const right = c.s.photo_side === 'right';
+                const withImg = c.s.steps[0].media === 'image';
+                check(g.every(x => x.card && x.img === withImg && x.stamp), name + ': every step a card with its ' + (withImg ? 'photo' : 'icon') + ' and stamp');
+                if (c.s.marker === 'icon') check(g.every(x => x.glyph), name + ': the step\'s icon beside its title, its photo kept');
+                check(g.every(x => x.stamp[2] > x.card[0] && x.stamp[0] < x.card[2] && x.stamp[3] > x.card[1] && x.stamp[1] < x.card[3]), name + ': the stamp over its card');
+                if (folded) {
+                    check(g.every(x => x.card[3] <= x.body[1] + 1), name + ': the card above the texts');
+                    check(g.every(x => !x.trail), name + ': no trail');
+                } else {
+                    const mid = (r.block.left + r.block.right) / 2;
+                    check(g.every((x, i) => (i % 2 === 0) !== right ? (x.card[0] + x.card[2]) / 2 < mid && x.body[0] >= mid - 1 : (x.card[0] + x.card[2]) / 2 > mid && x.body[2] <= mid + 1), name + ': card and texts on the two sides in turn');
+                    check(g.every((x, i) => i === g.length - 1 ? !x.trail : x.trail && Math.abs(x.trail[1] - (x.card[1] + x.card[3]) / 2) < 30 && x.trail[3] > g[i + 1].card[1]), name + ': a trail from each card to the next');
                 }
             }
             if (c.fits) {

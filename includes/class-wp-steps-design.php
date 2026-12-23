@@ -39,6 +39,18 @@ abstract class WP_Steps_Design {
     // A small drawing of it for the editor's design tiles (an SVG, 64 × 44).
     public function thumb() { return ''; }
 
+    /**
+     * The most px a step's image is shown at, where the design draws large photos of its own width (Route, Postcard): the
+     * large file and a sizes for it. 0: as the other settings say (Photo size where supported, else the medium file).
+     */
+    public function photo_width() { return 0; }
+
+    /**
+     * With the Marker Icon: true keeps a step's image in its place and puts the step's own icon on the line (Route, Postcard:
+     * the photo is the design's point); false moves the image or icon onto the line (the other designs).
+     */
+    public function icon_marker_keeps_photo() { return false; }
+
     // Its stylesheet's address and version.
     public function css_url() { return WP_STEPS_URL . 'assets/css/designs/' . $this->id() . '.css'; }
     public function css_version() { return wp_steps_asset('assets/css/designs/' . $this->id() . '.css'); }

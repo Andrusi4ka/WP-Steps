@@ -20,6 +20,8 @@ Write the steps once (a title, a text, an icon, a side text) and choose how they
 * **Wave** — circles side by side with half rings that make a wave; texts below and above in turn.
 * **Progress** — steps in a row, a marker for each on one line (a number, a ring, a dot, the step's icon, or a bar), the icon above it and the texts under it.
 * **Meander** — a line winding down the middle, a dot on it for each step; a large round photo on one side, the texts on the other, in turn. Folds into the line on the left with the photo above the texts.
+* **Route** — a sea route winding down the middle that draws itself as the page scrolls, a boat at its end; a large photo on one side of each step, the texts on the other, in turn. The step's icon can sit on the route beside its photo.
+* **Postcard** — each photo a slightly tilted postcard with the step's number as a stamp and its side text written under the photo; the texts beside it, in turn, and a dashed trail from card to card.
 
 Every design adapts to the width it has: on a narrow block (a phone, or a narrow column on a wide screen) it folds into one column. Sizes can be set for desktop, tablet and phone.
 
@@ -27,7 +29,7 @@ Colors: the first and the last step's colors; the steps between take the colors 
 
 Insert the steps with the shortcode `[wp_steps id="123"]` or the WP Steps element in WPBakery Page Builder.
 
-No script on the page: the designs are CSS only, and each design's stylesheet loads only where it is used.
+No script on the page: the designs are CSS only (Route's drawing as you scroll too, where the browser can; elsewhere the route is simply there), and each design's stylesheet loads only where it is used.
 
 Who may edit, add or delete the sets of steps and use the WPBakery element is set per role under WP Steps → Settings (Administrators always may).
 

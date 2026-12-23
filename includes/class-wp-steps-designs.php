@@ -7,7 +7,7 @@ defined('ABSPATH') || exit;
 
 class WP_Steps_Designs {
     // The plugin's own, in the order the editor shows them.
-    const BUILT_IN = array('list', 'timeline', 'zigzag', 'wave', 'progress', 'meander');
+    const BUILT_IN = array('list', 'timeline', 'zigzag', 'wave', 'progress', 'meander', 'route', 'postcard');
     const DEFAULT_DESIGN = 'list';
 
     private static $all = null;

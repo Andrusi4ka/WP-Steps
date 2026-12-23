@@ -224,6 +224,29 @@ check(strpos($ml, 'wpst--photo-line') !== false && strpos($ml, '--wpst-pgap:200p
 $mb = WP_Steps_Render::markup(WP_Steps_Settings::sanitize(array('design' => 'meander', 'steps' => array(array('title' => 'A', 'media' => 'image', 'image' => 5, 'image_size' => 'ratio', 'image_ratio' => '4/5', 'icon_size' => 999, 'icon_radius_tl' => 10), array('title' => 'B', 'media' => 'image', 'image' => 5, 'icon_radius_tl' => 10)))));
 check(strpos($mb, 'wpst-step--img-box wpst-step--img-ratio') !== false && strpos($mb, '--wpst-si:480px') !== false && strpos($mb, '--wpst-iar:4/5') !== false && strpos($mb, '--wpst-ir:10% 0 0 0') !== false && strpos($mb, '--wpst-ir:10% 50% 50% 50%') !== false, 'meander: image box, Size up to 480, corners of a box square, of a circle round');
 check(strpos(file_get_contents(WP_STEPS_DIR . 'assets/css/designs/meander.css'), 'border-radius:var(--irad,50%)') !== false && in_array('round_icons', WP_Steps_Designs::get('wave')->supports(), true), 'round circles: Meander and Wave');
+
+// Route and Postcard (2026-12-23).
+$ro = WP_Steps_Render::markup(WP_Steps_Settings::sanitize(array('design' => 'route', 'line_bend' => 30, 'photo_gap' => 20, 'photo_side' => 'right')));
+check(strpos($ro, 'wpst--route') !== false && substr_count($ro, 'wpst-step__media') === 4 && substr_count($ro, 'wpst-step__curve') === 3 && substr_count($ro, 'wpst-step__boat') === 1 && substr_count($ro, 'wpst-step__marker') === 4, 'route: photo, marker, a curve to the next, a boat after the last');
+check(strpos($ro, '--wpst-bend:30px') !== false && strpos($ro, '--wpst-pgap:20px') !== false && strpos($ro, 'wpst--photo-right') !== false && strpos($ro, '--wpst-photo') === false, 'route: bend and gap per device, first photo on the right, no Photo size');
+check(strpos(WP_Steps_Render::markup(WP_Steps_Settings::sanitize(array('design' => 'route', 'line' => 'none'))), 'wpst-step__boat') === false, 'route: no boat without a line');
+$pc = WP_Steps_Render::markup(WP_Steps_Settings::sanitize(array('design' => 'postcard', 'photo_side' => 'right', 'steps' => array(array('title' => 'A', 'aside_title' => 'Port Steingard'), array('title' => 'B')))));
+check(strpos($pc, 'wpst--postcard') !== false && substr_count($pc, 'wpst-step__frame') === 2 && substr_count($pc, 'wpst-step__trail') === 1 && strpos($pc, 'wpst-step__aside-title') !== false && strpos($pc, 'wpst-step__head') !== false && strpos($pc, 'wpst--photo-right') !== false, 'postcard: a card each, its side text on it, a trail to the next only');
+check(preg_match('#<div class="wpst-step__media"><div class="wpst-step__frame">.*?</div><span class="wpst-step__label">#s', $pc) === 1, 'postcard: the number a stamp beside the frame');
+// Marker Icon beside the photo: the step's icon on the line, its image kept; without an image the icon moves to the line as elsewhere.
+// An image needs WordPress's wp_get_attachment_image(): the same stand-in as tests/page.php (from here on).
+if (!function_exists('wp_get_attachment_image')) {
+    function wp_get_attachment_image($id, $size = 'thumbnail', $icon = false, $attr = array()) { return '<img src="data:," class="' . ($attr['class'] ?? '') . '" alt="">'; }
+}
+foreach (array('route', 'postcard') as $id) {
+    $mi = WP_Steps_Render::markup(WP_Steps_Settings::sanitize(array('design' => $id, 'marker' => 'icon', 'steps' => array(array('title' => 'A', 'icon' => 'flag', 'media' => 'image', 'image' => 5), array('title' => 'B', 'icon' => 'flag'), array('title' => 'C', 'icon' => '', 'media' => 'image', 'image' => 5)))));
+    $parts = explode('<li class="wpst-step', $mi);
+    check(strpos($parts[1], 'wpst-step__marker--glyph') !== false && strpos($parts[1], '<img') !== false && strpos($parts[1], 'wpst-step__media"><') !== false, "$id: Marker Icon keeps the photo and puts the icon on the line");
+    check(strpos($parts[2], 'wpst-step__marker--glyph') === false && preg_match('#wpst-step__marker"><span class="wpst-step__icon#', $parts[2]) === 1, "$id: a step without an image: its icon on the line, as elsewhere");
+    check(strpos($parts[3], 'wpst-step__marker wpst-step__marker--dot') !== false && strpos($parts[3], '<img') !== false, "$id: an image without an icon: a dot on the line");
+}
+check(WP_Steps_Designs::get('route')->photo_width() > 0 && WP_Steps_Designs::get('postcard')->photo_width() > 0 && WP_Steps_Designs::get('list')->photo_width() === 0 && !WP_Steps_Designs::get('zigzag')->icon_marker_keeps_photo(), 'route, postcard: large photos and the icon beside them; the others as before');
+check(strpos(WP_Steps_Render::markup(WP_Steps_Settings::sanitize(array('design' => 'list', 'photo_side' => 'right'))), 'wpst--photo-right') === false, 'route, postcard: First photo only where supported');
 // Icon markers (2026-11-25): the step's icon on the line, not in its card too; a dot for a step without one.
 $mi = WP_Steps_Render::markup(WP_Steps_Settings::sanitize(array('design' => 'timeline', 'marker' => 'icon', 'steps' => array(array('title' => 'A', 'icon' => 'flag'), array('title' => 'B', 'icon' => '')))));
 check(strpos($mi, 'wpst--marker-icon') !== false && substr_count($mi, 'wpst-step__icon') === 1 && preg_match('#<span class="wpst-step__marker"><span class="wpst-step__icon#', $mi) && strpos($mi, 'wpst-step__marker wpst-step__marker--dot') !== false, 'icon markers');

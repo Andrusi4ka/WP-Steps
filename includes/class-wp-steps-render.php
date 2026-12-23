@@ -299,10 +299,17 @@ class WP_Steps_Render {
                 . ($step['aside_text'] !== '' ? '<div class="wpst-step__aside-text"' . self::aside_style($step, 'aside_text', 'ax') . '>' . (WP_Steps_Settings::is_rich($step['aside_text']) ? $step['aside_text'] : nl2br($step['aside_text'])) . '</div>' : '') . '</div>';
         }
         $marker = '';
+        $design = WP_Steps_Designs::get($s['design']);
         // Large photos (Meander, 2026-12-01): a file that fits the largest size it is shown at, not the medium one.
-        $icon = self::icon($step, in_array('photo', WP_Steps_Designs::get($s['design'])->supports(), true) ? max(array_merge(WP_Steps_Settings::sizes($s, 'photo'), array_map('intval', array_filter(array($step['icon_size'] ?? null, $step['icon_size_tablet'] ?? null, $step['icon_size_mobile'] ?? null), 'is_numeric')))) : 0);
+        // Route and Postcard (2026-12-23): photos as wide as their half of the block (photo_width()).
+        $icon = self::icon($step, in_array('photo', $design->supports(), true) ? max(array_merge(WP_Steps_Settings::sizes($s, 'photo'), array_map('intval', array_filter(array($step['icon_size'] ?? null, $step['icon_size_tablet'] ?? null, $step['icon_size_mobile'] ?? null), 'is_numeric')))) : $design->photo_width());
+        // Route and Postcard (2026-12-23): a step showing its image keeps it, and its own icon goes on the line (none: a dot).
+        if ($s['marker'] === 'icon' && $design->icon_marker_keeps_photo() && WP_Steps_Settings::shows_image($step) && $icon !== '') {
+            $glyph = WP_Steps_Icons::svg($step['icon']);
+            $marker = $glyph === '' ? '<span class="wpst-step__marker wpst-step__marker--dot"></span>'
+                : '<span class="wpst-step__marker wpst-step__marker--glyph"><span class="wpst-step__glyph" aria-hidden="true">' . $glyph . '</span></span>';
         // Icon: the step's icon or image is its marker (none of its own: a dot), and is not drawn in its card / above the line too.
-        if ($s['marker'] === 'icon') {
+        } elseif ($s['marker'] === 'icon') {
             $marker = '<span class="wpst-step__marker' . ($icon === '' ? ' wpst-step__marker--dot' : '') . '">' . $icon . '</span>';
             $icon = '';
         } elseif ($s['marker'] === 'number') {

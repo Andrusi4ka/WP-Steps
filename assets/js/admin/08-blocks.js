@@ -27,8 +27,9 @@
             return card('Layout', respNumber('gap', 'Space between steps', {to:120})
                 + select('progress_align', 'Text alignment', [['center', 'Center'], ['left', 'Left']], {uses:'progress_align'})
                 + toggle('show_icons', 'Show icons', {uses:'show_icons'}))
-                // Meander (2026-12-01): the photos' size and which side the first one is on (then in turn).
-                + (uses('photo') ? card('Photos', respNumber('photo', 'Photo size', {to:480, uses:'photo', tip:'The circle of each step\'s photo (or icon). A step with a Size of its own (its Icon tab) keeps it.'})
+                // Meander (2026-12-01): the photos' size and which side the first one is on (then in turn). Route and Postcard (2026-12-23):
+                // the side of the first photo (and Route its Gap to the line), no Photo size: their photos are as wide as their half.
+                + (uses('photo') || uses('photo_side') ? card('Photos', respNumber('photo', 'Photo size', {to:480, uses:'photo', tip:'The circle of each step\'s photo (or icon). A step with a Size of its own (its Icon tab) keeps it.'})
                 + select('photo_side', 'First photo', [['left', 'Left'], ['right', 'Right']], {uses:'photo_side', tip:'The first step\'s photo on this side of the line, its texts on the other; the next steps in turn.'})
                 + select('photo_align', 'Photo alignment', [['center', 'Center'], ['line', 'At the line']], {uses:'photo_align', tip:'Center: in the middle of its half. At the line: next to the line, the gap below away.'})
                 + respNumber('photo_gap', 'Gap to the line', {to:100, uses:'photo_gap', tip:'From the line to the photo and to the texts.'})) : '')
@@ -57,7 +58,7 @@
                 // Color and Arrows in one row (2026-11-25, user's request).
                 + row('wpst-row2 wpst-row2--color-toggle', color('line_color', 'Color', {def:'', fallback:stepColors()[0]}) + toggle('arrow', 'Arrows', {uses:'arrow'})))
                 + card('Markers', choice('marker', 'Marker on the line', {ring:'Ring', dot:'Dot', number:'Number', icon:'Icon', none:'None'}, {uses:'marker', tip:'Number: a circle with the step\'s number (and the word set under Numbers).'})
-                + ((data.design === 'timeline' || data.design === 'progress' || data.design === 'meander') && data.marker === 'number' ? respNumber('number_size', 'Number size', {to:120, tip:'The numbered marker on the line.'}) : ''));
+                + (['timeline', 'progress', 'meander', 'route', 'postcard'].includes(data.design) && data.marker === 'number' ? respNumber('number_size', 'Number size', {to:120, tip:'The numbered marker on the line.'}) : ''));
         },
         numbering() {
             return card('Numbers', (data.design === 'zigzag' ? respNumber('number_size', 'Number size', {to:120, tip:'The large number beside each card.'}) : '')

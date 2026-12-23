@@ -183,7 +183,7 @@ const {chromium} = require('playwright-core');
         // The design's select over the menu (2026-11-24): the one in use; open, its tiles; Esc closes.
         assert.ok((await page.locator('#wpst-design-button').textContent()).startsWith('Design') && (await page.locator('#wpst-design-button').textContent()).includes('List') && await page.locator('[data-block="design"]').count() === 0, 'Design: a select over the menu (List), no Design block');
         await page.click('#wpst-design-button');
-        assert.ok(await page.locator('.wpst-designselect__panel').isVisible() && await page.locator('#wpst-design-select [data-design]').count() === 6, 'open: the six designs');
+        assert.ok(await page.locator('.wpst-designselect__panel').isVisible() && await page.locator('#wpst-design-select [data-design]').count() === 8, 'open: the eight designs');
         await page.keyboard.press('Escape');
         assert.ok(await page.locator('.wpst-designselect__panel').isHidden(), 'Esc: closed');
         // The Settings show only what the design uses (2026-11-24): List, then Wave and Zigzag.
@@ -404,6 +404,19 @@ const {chromium} = require('playwright-core');
         assert.equal(await page.locator('#wpst-f-number_size').count(), 1, 'Meander: Number size for numbered markers');
         await page.click('#wpst-design-button');await page.click('#wpst-design-select [data-design="zigzag"]');await page.click('[data-block="lines"]');
         assert.equal(await page.locator('#wpst-f-line_bend').count(), 0, 'Zigzag: no Bend');
+        // Route and Postcard (2026-12-23): Layout → Photos with First photo (Route also Gap to the line), no Photo size or alignment;
+        // Route has the Bend; both Number size for numbered markers; Postcard the Side text tab (the words on the card).
+        await page.click('#wpst-design-button');await page.click('#wpst-design-select [data-design="route"]');await page.click('[data-block="layout"]');
+        assert.ok(await page.locator('#wpst-f-photo').count() === 0 && await page.locator('#wpst-f-photo_side').count() === 1 && await page.locator('#wpst-f-photo_align').count() === 0 && await page.locator('#wpst-f-photo_gap').count() === 1, 'Route: First photo and Gap to the line, no Photo size or alignment');
+        await page.click('[data-block="lines"]');
+        assert.ok(await page.locator('#wpst-f-line_bend').count() === 1 && await page.locator('#wpst-f-number_size').count() === 1, 'Route: Bend, Number size for numbered markers');
+        await page.click('#wpst-design-button');await page.click('#wpst-design-select [data-design="postcard"]');await page.click('[data-block="layout"]');
+        assert.ok(await page.locator('#wpst-f-photo').count() === 0 && await page.locator('#wpst-f-photo_side').count() === 1 && await page.locator('#wpst-f-photo_gap').count() === 0, 'Postcard: First photo only');
+        await page.click('[data-block="lines"]');
+        assert.ok(await page.locator('#wpst-f-line_bend').count() === 0 && await page.locator('#wpst-f-number_size').count() === 1, 'Postcard: no Bend, Number size for numbered markers');
+        await openStep(0);
+        assert.equal(await page.locator('[data-step-tab="aside"]').count(), 1, 'Postcard: the Side text tab');
+        await toSettings();
         assert.deepEqual(errors, [], 'no script errors');
         console.log('Editor checks passed: the Title and Text tabs, their editors, Font size per device, Font weight, Color, Tag.');
     } finally {

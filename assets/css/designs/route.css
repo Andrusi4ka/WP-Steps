@@ -1,0 +1,82 @@
+/*
+ * WP Steps — Route (2026-12-23): each step a row of three columns, photo | the route with its marker | texts, the photo and the
+ * texts changing sides from step to step (wpst--photo-right: the first photo on the right). As Meander, the rows are as tall as
+ * each other (1fr), so the curve from a marker to the next is exactly its row plus the gap tall (half a sine wave, its width twice
+ * the Bend, the next one mirrored). The photo is as wide as its half (the Gap to the line away from the route), 4/3 and rounded
+ * unless the step sets its own Size → Aspect ratio / Custom and corners. A boat after the last marker. Below 640px
+ * (WP_Steps_Design_Route::stack_below()): the route straight down the left, the photo above the texts.
+ *
+ * Scroll-driven (only where the browser has view timelines, and not for reduced motion): each curve draws itself from its
+ * marker down (clip-path, so nothing moves and no box changes), the photos and texts fade in.
+ */
+.wpst--route{--bend:var(--wpst-bend,40px);--pgap:var(--wpst-pgap,16px);--mark:26px;--rail:max(calc(2*var(--bend) + 24px),calc(var(--mark) + 24px));--rail-s:calc(var(--mark) + 16px);--glyph:64px}
+@media (max-width:1024px){.wpst--route{--bend:var(--wpst-bend-t,var(--wpst-bend,40px));--pgap:var(--wpst-pgap-t,var(--wpst-pgap,16px))}}
+@media (max-width:767px){.wpst--route{--bend:var(--wpst-bend-m,var(--wpst-bend-t,var(--wpst-bend,40px)));--pgap:var(--wpst-pgap-m,var(--wpst-pgap-t,var(--wpst-pgap,16px)));--glyph:52px}}
+.wpst--route.wpst--marker-dot{--mark:16px}
+.wpst--route.wpst--marker-number{--mark:var(--num)}
+.wpst--route.wpst--marker-icon{--mark:var(--glyph)}
+.wpst--route.wpst--marker-none{--mark:0px}
+
+.wpst--route .wpst__steps{display:grid;grid-auto-rows:1fr;row-gap:var(--gap)}
+.wpst--route .wpst-step{display:grid;grid-template-columns:minmax(0,1fr) var(--rail) minmax(0,1fr);align-items:center}
+.wpst--route .wpst-step__media{grid-column:1;grid-row:1;display:flex;justify-content:center;min-width:0;padding:0 var(--pgap) 0 0}
+.wpst--route .wpst-step__rail{position:relative;grid-column:2;grid-row:1;align-self:stretch;display:flex;align-items:center;justify-content:center}
+.wpst--route .wpst-step__body{grid-column:3;grid-row:1;padding:0 0 0 var(--pgap);text-align:left}
+
+/* The photo: the whole half, 4/3, rounded, a soft shadow; it grows a little on hover. */
+.wpst--route .wpst-step__media .wpst-step__icon:has(> img){width:100%;height:auto;aspect-ratio:4/3;border-radius:var(--irad,24px);overflow:hidden;background:none;box-shadow:0 34px 60px -38px rgba(8,28,42,.65)}
+.wpst.wpst--route .wpst-step.wpst-step--img-box .wpst-step__media .wpst-step__icon.wpst-step__icon{width:100%}
+.wpst--route .wpst-step__media .wpst-step__icon img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.1,1)}
+.wpst--route .wpst-step:hover .wpst-step__media .wpst-step__icon img{transform:scale(1.05)}
+.wpst--route .wpst-step__media .wpst-step__icon{max-width:100%}
+
+/* Marker Icon: the step's own icon in a white circle on the route, ringed in the step's color; filled on hover. */
+.wpst--route .wpst-step__marker--glyph{width:var(--glyph);height:var(--glyph);border-radius:50%;background:#fff;color:var(--wpst-ic,#1d2327);box-shadow:0 0 0 6px var(--ring-bg),0 0 0 8px var(--wpst-c);transition:background .4s,color .4s}
+.wpst--route .wpst-step:hover .wpst-step__marker--glyph{background:var(--wpst-c);color:#fff}
+.wpst--route .wpst-step__glyph{display:flex}
+.wpst--route .wpst-step__glyph svg{width:calc(var(--glyph)*.44);height:calc(var(--glyph)*.44)}
+
+@container wpst (min-width:640.02px){
+    .wpst--route .wpst-step:nth-child(even) .wpst-step__media,.wpst--route.wpst--photo-right .wpst-step:nth-child(odd) .wpst-step__media{grid-column:3;padding:0 0 0 var(--pgap)}
+    .wpst--route .wpst-step:nth-child(even) .wpst-step__body,.wpst--route.wpst--photo-right .wpst-step:nth-child(odd) .wpst-step__body{grid-column:1;padding:0 var(--pgap) 0 0;text-align:right}
+    .wpst--route.wpst--photo-right .wpst-step:nth-child(even) .wpst-step__media{grid-column:1;padding:0 var(--pgap) 0 0}
+    .wpst--route.wpst--photo-right .wpst-step:nth-child(even) .wpst-step__body{grid-column:3;padding:0 0 0 var(--pgap);text-align:left}
+    .wpst--route .wpst-step:nth-child(even) .wpst-step__text,.wpst--route.wpst--photo-right .wpst-step:nth-child(odd) .wpst-step__text{margin-left:auto}
+    .wpst--route.wpst--photo-right .wpst-step:nth-child(even) .wpst-step__text{margin-left:0}
+}
+
+/* The route to the next marker: from this marker's middle down to the next one's (its row plus the gap). */
+.wpst--route .wpst-step__curve{position:absolute;z-index:0;top:50%;left:50%;width:calc(2*var(--bend) + var(--lw));height:calc(100% + var(--gap));overflow:visible;transform:translateX(-50%);pointer-events:none}
+.wpst--route .wpst-step:nth-child(even) .wpst-step__curve{transform:translateX(-50%) scaleX(-1)}
+.wpst--route .wpst-step__curve path{fill:none;stroke:var(--line);stroke-width:var(--lw);stroke-linecap:round}
+.wpst--route.wpst--line-dotted .wpst-step__curve path{stroke-dasharray:0 calc(var(--lw)*2.6)}
+.wpst--route.wpst--line-dashed .wpst-step__curve path{stroke-dasharray:calc(var(--lw)*4) calc(var(--lw)*3);stroke-linecap:butt}
+.wpst--route.wpst--line-none .wpst-step__curve{display:none}
+
+/* The boat after the last marker, in the line's color. */
+.wpst--route .wpst-step__boat{position:absolute;z-index:1;left:50%;top:calc(50% + var(--mark)/2 + 14px);width:36px;height:36px;transform:translateX(-50%);color:var(--line);pointer-events:none}
+.wpst--route .wpst-step__boat svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+@supports (animation-timeline:view()){
+    @media (prefers-reduced-motion:no-preference){
+        .wpst--route .wpst-step__curve{animation:wpst-route-draw linear both;animation-timeline:view();animation-range:cover 20% cover 55%}
+        .wpst--route .wpst-step__media,.wpst--route .wpst-step__body{animation:wpst-route-in linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+    }
+}
+@keyframes wpst-route-draw{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes wpst-route-in{from{opacity:0}to{opacity:1}}
+
+@container wpst (max-width:640px){
+    .wpst--route .wpst__steps{display:flex;flex-direction:column;gap:var(--gap)}
+    .wpst--route .wpst-step{grid-template-columns:var(--rail-s) minmax(0,1fr);align-items:start}
+    .wpst--route .wpst-step__rail{grid-column:1;grid-row:1/span 2;align-items:flex-start}
+    .wpst--route .wpst-step__media{grid-column:2;grid-row:1;justify-content:flex-start;padding:0 0 14px var(--pgap)}
+    .wpst--route .wpst-step__body{grid-column:2;grid-row:2;padding:0 0 0 var(--pgap);text-align:left}
+    .wpst--route .wpst-step__media:empty{display:none}
+    .wpst--route .wpst-step:has(.wpst-step__media:empty) .wpst-step__body{grid-row:1}
+    /* Straight down the left, from this marker across the gap to the next; the boat under the last marker. */
+    .wpst--route .wpst-step__curve{display:none}
+    .wpst--route .wpst-step__rail::before{content:"";position:absolute;top:calc(var(--mark)/2);bottom:calc(-1*var(--gap));left:50%;border-left:var(--lw) var(--ls) var(--line);transform:translateX(-50%)}
+    .wpst--route .wpst-step:last-child .wpst-step__rail::before{display:none}
+    .wpst--route .wpst-step__boat{top:calc(var(--mark) + 12px);width:30px;height:30px}
+}
